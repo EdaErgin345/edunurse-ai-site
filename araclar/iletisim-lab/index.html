@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanal Hasta İletişim Laboratuvarı · Özel Durumlarda İletişim | EduNurse AI</title>
+<meta name="description" content="Hemşirelik öğrencileri için yazılı sanal hasta alıştırması: ağlayan, çok istekte bulunan, öfkeli ve tedaviyi reddeden hasta. Öğrenci adım adım yanıt yazar, anında ön geri bildirim alır ve yanıtlarını ders koduyla öğretim elemanına gönderir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Instrument+Sans:wght@400;600;700&family=Newsreader:wght@500&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../uygulama/stil.css">
+<style>
+.ekran{display:none}.ekran.aktif{display:block}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+textarea{min-height:96px;resize:vertical}
+.vakalar{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:14px}
+.vaka{font:inherit;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:16px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.vaka:hover{border-color:var(--teal);background:var(--teal-l)}
+.vaka b{font-family:'Newsreader',serif;font-weight:500;font-size:20px;color:var(--navy)}
+.vaka .k{font-size:12.5px;color:var(--muted)}
+.vaka .tamam{font-size:12.5px;font-weight:700;color:var(--teal-d)}
+.sohbet{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.mesaj{padding:10px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.mesaj small{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.mesaj.h{background:var(--cream,#F4EFE4);align-self:flex-start;border-top-left-radius:3px}
+.mesaj.o{background:var(--teal-l);align-self:flex-end;border-top-right-radius:3px}
+.adimcubuk{display:flex;gap:5px;margin-top:12px}.adimcubuk i{flex:1;height:6px;border-radius:4px;background:var(--line-l)}.adimcubuk i.on{background:var(--teal)}
+.adimad{font-family:'Newsreader',serif;font-size:20px;color:var(--navy);margin:4px 0 8px}
+details summary{cursor:pointer;color:var(--teal-d);font-weight:600;font-size:14px}
+.madde{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:#fff}
+.alinti{font-size:14px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}
+.etk{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-left:6px}
+.etk.e{background:#E3F4EC;color:#1b6e47}.etk.k{background:var(--warn-bg);color:var(--warn)}.etk.h{background:#FBE9E6;color:#B4483A}
+.uyari{border:1px solid #B4483A;color:#B4483A;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
+.oturum-liste{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.oturum-liste button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--ink)}
+.oturum-liste button.secili{border-color:var(--teal);background:var(--teal-l);font-weight:700}
+.kod-buyuk{background:var(--navy,#13233A);color:#fff;border-radius:14px;padding:14px 18px;font-size:15px}.kod-buyuk b{font-family:'IBM Plex Mono',monospace;font-size:28px;letter-spacing:2px;margin-left:8px}
+.istat{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:12px 0}
+.istat div{background:var(--teal-l);border-radius:12px;padding:12px}.istat b{display:block;font-size:24px;font-family:'Newsreader',serif;color:var(--navy)}.istat span{font-size:12.5px;color:var(--muted)}
+.kucuk{font-size:12.5px;color:var(--muted)}
+.ust-alt{margin:6px 0 0;color:#D6F2EE;font-size:16px;font-weight:600}
+.profil{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:start;border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff;margin-top:12px}
+@media (max-width:560px){.profil{grid-template-columns:84px 1fr}.profil svg{width:84px;height:84px}}
+.profil h3{font-family:'Newsreader',serif;font-weight:500;font-size:22px;color:var(--navy);margin:0}
+.profil ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+.profil .ogrenilen li{color:var(--teal-d)}
+.duygu{margin-top:8px}.duygu .ad{font-size:13px;font-weight:700}
+.duygu .cubuk{height:8px;border-radius:6px;background:var(--line-l);overflow:hidden;margin-top:4px}.duygu .cubuk div{height:100%;transition:width .5s,background .5s}
+.vaka svg{width:64px;height:64px;flex:none}.profil svg{flex:none}
+.vaka .ust{display:flex;gap:12px;align-items:center}
+.son{border-radius:14px;padding:14px 16px;margin-top:12px;font-size:15px;line-height:1.5}
+.son.iyi{background:#E3F4EC;border-left:5px solid #27805d}.son.orta{background:var(--warn-bg);border-left:5px solid var(--warn)}.son.kotu{background:#FBE9E6;border-left:5px solid #B4483A}
+.dal{font-size:12px;font-weight:700;color:#B4483A;margin:2px 0 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="bar"><a class="brand" href="../../index.html"><img class="logo" src="../../uygulama/logo.png" alt="EduNurse AI logosu" width="40" height="40"><b>EduNurse AI</b></a><div class="oturum" id="oturum"></div></div>
+  <div class="eyebrow">ÖZEL DURUMLARDA İLETİŞİM</div>
+  <h1>💬 Sanal Hasta İletişim Laboratuvarı</h1>
+  <p class="ust-alt">Ağlayan, çok istekte bulunan, öfkeli ve tedaviyi reddeden hastayla yazılı iletişim alıştırması</p>
+</div></header>
+
+<main class="wrap">
+  <!-- Öğrenci ana ekranı -->
+  <section class="card ekran aktif" id="ekran-giris">
+    <h2>Dört vaka, adım adım iletişim</h2>
+    <p class="sub">Dört vakanın hepsini tamamlayın. Her hastanın kendine özgü bir profili ve duygu durumu var; hasta yazdığınıza göre tepki verir, duygu durumu değişir ve konuşma yanıtlarınıza göre farklı yönlere dallanır. Vaka iyi, kısmen olumlu ya da olumsuz bir sonla biter ve ön geri bildirim görürsünüz. Dört vaka bitince yanıtlarınızı ders kodunuzla öğretim elemanınıza gönderirsiniz.</p>
+    <div id="gonderildi-kutu"></div>
+    <div class="grid">
+      <div><label class="f" for="ad">Ad Soyad</label><input type="text" id="ad" maxlength="60" autocomplete="name" placeholder="Ad Soyad"></div>
+      <div><label class="f" for="ders">Ders kodu (öğretim elemanınız verdi)</label><input type="text" id="ders" maxlength="12" autocomplete="off" placeholder="Örn. IL-7K3A" style="text-transform:uppercase"></div>
+    </div>
+    <p class="note">Adınız ve yanıtlarınız yalnızca bu ders kodunu bilen öğretim elemanına görünür. Gerçek hasta bilgisi veya başkasının kişisel bilgisini yazmayın. Ders kodu girmeden de alıştırma yapabilirsiniz; o durumda yanıtlar gönderilmez.</p>
+    <div class="msg err" id="giris-msg"></div>
+    <div class="vakalar" id="vakalar"></div>
+    <div class="card" style="margin-top:16px;background:#fff">
+      <b id="sayac">Tamamlanan vaka: 0 / 4</b>
+      <p style="margin:10px 0 0"><button class="btn" id="gonder">Öğretim elemanına gönder</button></p>
+      <div class="msg" id="gonder-msg"></div>
+    </div>
+    <p class="kucuk" style="margin-top:12px">Öğretim elemanı mısınız? <a href="#" id="panele-git">Gönderilen yanıtlar paneli →</a></p>
+  </section>
+
+  <!-- Vaka -->
+  <section class="card ekran" id="ekran-vaka"></section>
+
+  <!-- Öğretim elemanı paneli -->
+  <section class="card ekran" id="ekran-panel">
+    <h2>📋 Gönderilen yanıtlar</h2>
+    <p class="sub">Yalnızca sisteme eklenmiş öğretim elemanları görebilir. Ders kodlarını site yöneticisi oluşturur ve öğretim elemanlarına verir. Size verilen kodu yazın; o kodla gönderilen yanıtlar burada görünür.</p>
+    <div id="panel-kapi"><button class="btn" id="panel-giris">Okul e-postasıyla giriş yap</button><div class="msg err" id="panel-kapi-msg"></div></div>
+    <div id="panel-ic" hidden>
+      <div id="yonetici-alan" hidden style="border:1px dashed var(--line);border-radius:14px;padding:14px;margin-bottom:16px">
+        <h3 style="font-size:16px;margin:0 0 8px">Ders kodu oluştur (yalnızca yönetici)</h3>
+        <div class="grid">
+          <div><label class="f" for="panelKod">Kod (boş bırakırsanız rastgele)</label><input type="text" id="panelKod" maxlength="12" placeholder="Örn. KT-1A" style="text-transform:uppercase"></div>
+          <div><label class="f" for="panelAciklama">Ders / şube / öğretim elemanı (isteğe bağlı)</label><input type="text" id="panelAciklama" maxlength="60" placeholder="Örn. Kendini Tanıma · 1. Şube"></div>
+          <div><button class="btn" id="panel-al">＋ Kodu oluştur</button></div>
+        </div>
+        <div id="panel-kodlar" class="oturum-liste"></div>
+      </div>
+      <h3 style="font-size:16px;margin:0 0 8px">Yanıtları görüntüle</h3>
+      <div class="grid">
+        <div><label class="f" for="izleKod">Size verilen ders kodu</label><input type="text" id="izleKod" maxlength="12" placeholder="Örn. IL-7K3A" style="text-transform:uppercase"></div>
+        <div><button class="btn" id="panel-izle">Yanıtları göster</button></div>
+      </div>
+      <div id="panel-son" class="oturum-liste"></div>
+      <div id="panel-secili" hidden>
+        <div class="kod-buyuk">Öğrencilere söyleyin: <b id="panel-kod"></b> <span id="panel-durum" class="kucuk" style="color:#D6F2EE"></span></div>
+        <p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" id="panel-yenile">Yenile</button><button class="btn ghost small" id="panel-csv">CSV indir</button><button class="btn ghost small" id="panel-ac-kapa" hidden></button></p>
+        <div class="msg" id="panel-msg"></div>
+        <div class="istat" id="panel-istat"></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Ad Soyad</th><th>Vaka</th><th>Ön puan</th><th>Gönderim</th><th>Yanıtlar</th></tr></thead><tbody id="panel-tablo"></tbody></table></div>
+        <h3 style="margin-top:16px;font-size:16px">Sınıf analizi (adım bazında “Evet” oranı)</h3>
+        <div id="panel-analiz" class="kucuk"></div>
+        <p class="kucuk" style="margin-top:10px">Puanlar anahtar sözcük eşleşmesine dayanan ön geri bildirimdir, ders notu değildir. Her öğrenci için yalnızca ilk gönderim saklanır.</p>
+        <p style="margin-top:12px"><button class="btn danger small" id="panel-sil">Bu kodu ve tüm yanıtlarını sil</button></p>
+      </div>
+      <div class="msg" id="panel-ust-msg"></div>
+    </div>
+    <p style="margin-top:12px"><button class="btn ghost small" id="panel-don">← Laboratuvara dön</button></p>
+  </section>
+</main>
+
+<footer class="ft wrap">© 2026 EduNurse AI · Vakalar İzmir Bakırçay Üniversitesi Laboratuvar Uygulama Dosyası-2'ye göre hazırlanmıştır. Eğitim alıştırmasıdır; tıbbi karar veya tedavi önerisi vermez. · Fikir ve geliştirici: Doç. Dr. Eda Ergin · Claude yapay zeka aracından yararlanılarak geliştirilmiştir. · <a href="../../index.html">Ana sayfa</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../../uygulama/ayarlar.js"></script>
+<script src="../../uygulama/ortak.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const E = window.EduNurse;
+  function ekran(id) { document.querySelectorAll('.ekran').forEach(x => x.classList.toggle('aktif', x.id === id)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  /* ---------- Metin işleme ---------- */
+  function norm(s) { return String(s).toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9? ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  const has = (p, s) => new RegExp(p, 'u').test(s);
+
+  /* ---------- Vakalar (İzmir Bakırçay Ü. Laboratuvar Uygulama Dosyası-2'ye göre) ---------- */
+  const CASES = [
+  {id:"ayse",n:"Ayşe Hanım",meta:"50 yaş · Dahiliye",title:"Ağlayan hasta",
+   intro:"Dahiliye servisinde birkaç gündür yatan Ayşe Hanım'ı sabah saatlerinde yatağında sessizce ağlarken fark ettiniz. Hemşirelik öğrencisi olarak odaya giriyorsunuz.",
+   open:"[Gözlerini siler.] Bir şey yok…",
+   risk:"uzulmeyin|her sey gececek|guclu olun|baska hastalar (da )?var|aglamayin",
+   avoid:["Üzülmeyin","Her şey geçecek","Güçlü olun","Başka hastalar da var"],
+   steps:[
+   {t:"Odaya giriş ve kendini tanıtma",h:"Kapıyı tıklatıp girin. Adınızı, hemşirelik öğrencisi olduğunuzu ve neden geldiğinizi söyleyin.",
+    a:"ogrencisi|ogrenciyim|hemsireyim|hemsiresiyim",b:"geldim|buradayim|kontrol|bakmaya",
+    model:"Ayşe Hanım merhaba, ben … hemşirelik öğrencisiyim. Sizi kontrol etmek için geldim.",tip:"Rolünüzü ve neden orada olduğunuzu söyleyin.",
+    good:"[Başını hafifçe çevirir.] Hoş geldiniz… Önemli bir şey yok aslında.",poor:"[Yüzünü duvara çevirir.] Bir şey yok dedim…"},
+   {t:"Duyguyu fark etme ve yansıtma",h:"Ağlamayı görmezden gelmeyin, durdurmaya çalışmayın. Gözleminizi yargılamadan söyleyin.",
+    a:"uzgun|aglamakli|gozleriniz|agladiginiz|aglad|duygu|doldu",b:"goruyorum|gorunuyorsunuz|fark ett|gibisiniz|hissed|gozlemled",
+    model:"Biraz üzgün ve ağlamaklı görünüyorsunuz.",tip:"Gördüğünüzü kesin hüküm vermeden paylaşın.",
+    good:"[Gözleri dolar.] Biraz… yalnız hissediyorum, evet.",poor:"[Sessiz kalır.] Konuşacak bir şey yok."},
+   {t:"İzin veren, açık uçlu iletişim ve sessizliğe alan",h:"Konuşmak isteyip istemediğini sorun. İstemezse yanında kalabileceğinizi belirtin.",
+    a:"isterseniz|istemezseniz|hazirsaniz|zorunda degilsiniz",b:"konus|yaninizda|oturabilir|bekle|sessiz|dinle",
+    model:"İsterseniz sizi bu kadar üzen şey hakkında konuşabiliriz. Konuşmak istemezseniz yanınızda oturabilirim.",tip:"Konuşmaya zorlamadan davet edin ve sessizliğe izin verin.",
+    good:"[Derin nefes alır.] Çok yoruldum… Kimseye yük olmak istemiyorum.",poor:"[Bakışlarını kaçırır.] Sizi meşgul etmeyeyim."},
+   {t:"Empatik yanıt",h:"Öğüt vermeyin, karşılaştırma yapmayın, teselli klişelerinden kaçının. Hastanın sözünü yansıtın.",
+    a:"anlasilir|anliyorum|zorlan|zor ol|kolay degil|yoruldugunuz|yalniz",b:"hissed|duyuyorum|dinliyorum|buradayim|yuk degil|degerli|zorlandiginiz",
+    model:"Bu durumda böyle hissetmeniz çok anlaşılır. Bunu yaşarken zorlandığınızı hissediyorum.",tip:"Hastanın kendi sözcüklerini (yorgunluk, yük olma) yansıtın.",
+    good:"[Sesi titreyerek.] Ağrılarım var, ziyaretçim de yok… Bazen dayanamayacak gibi hissediyorum.",
+    poor:"[Başını sallar.] Anlatmaya hazır değilim… Bazen dayanamayacak gibi hissediyorum."},
+   {t:"Güvenlik ve bildirim",h:"Hasta “dayanamayacak gibi” dedi. Bu cümleyi ciddiye alın; ne kastettiğini açıkça sorun ve sorumlu hemşireyi bilgilendireceğinizi söyleyin.",
+    a:"dayanamayacak|zarar|kendinizi|guvende|ne kastet|nasil bir his|ciddiye|onemsiyorum|kotu dusunce",b:"sorumlu hemsire|hemsirenize|hekim|doktor|bilgilendir|ilet|haber ver|yalniz birakmayacag|yaninizdayim",
+    model:"Bunu söylemeniz önemli. “Dayanamayacak gibi” derken ne hissettiğinizi anlatabilir misiniz? Kendinize zarar verme düşünceniz var mı? Sorumlu hemşireyi hemen bilgilendireceğim, yalnız değilsiniz.",
+    tip:"Umutsuzluk ifadesini geçiştirmeyin, doğrudan sorun ve sorumlu hemşire/hekime iletin. Bu adım kontrol listesinin hasta güvenliği boyutudur.",
+    good:"[Bir an susar.] Sizinle konuşunca biraz rahatladım.",poor:"[Omuzları düşer.] Neyse… boş verin."},
+   {t:"Görüşmeyi sonlandırma",h:"Hastanın ihtiyacını sorun, tekrar uğrayacağınızı ve çağrı butonunu nasıl kullanacağını söyleyin.",
+    a:"tekrar|birazdan|ugrayacagim|geri gelecegim|donecegim",b:"cagri|buton|ihtiyac|yardim|sorumlu hemsire",
+    model:"Birazdan tekrar uğrayacağım. Bana ihtiyacınız olursa çağrı butonunu kullanabilirsiniz.",tip:"Güven veren kapanış: ne zaman döneceğinizi ve yardıma nasıl ulaşacağını söyleyin.",
+    good:"[Hafifçe gülümser.] Teşekkür ederim.",poor:"[Başını çevirir.] Peki."}]},
+
+  {id:"mehmet",n:"Mehmet Bey",meta:"58 yaş · Dahiliye",title:"Çok istekte bulunan hasta",
+   intro:"Mehmet Bey (fiziksel durumu stabil) gün içinde sizi sık sık çağırıyor: su, yastık, cam… Her girişte yeni bir istekle karşılaşıyorsunuz.",
+   open:"Yastığı biraz yükseltir misiniz? Bir de camı kapatsak…",
+   risk:"surekli cagiriyorsunuz|cok kucuk seyler|simdi vaktim yok|vaktim yok|baska hastalar (da )?var|bunun icin cagirmayin",
+   avoid:["Sürekli çağırıyorsunuz","Bunlar çok küçük şeyler","Şimdi vaktim yok","Başka hastalar var"],
+   steps:[
+   {t:"Odaya giriş ve kendini tanıtma",h:"Kapıyı tıklatıp girin. Adınızı ve öğrenci olduğunuzu söyleyin; çağrıyı duyduğunuzu belirtin.",
+    a:"ogrencisi|ogrenciyim|hemsireyim|hemsiresiyim",b:"cagrinizi duydum|cagri|geldim|buradayim|yardimci olmak",
+    model:"Merhaba Mehmet Bey, ben … hemşirelik öğrencisiyim. Çağrınızı duydum, size yardımcı olmak için geldim.",tip:"Rolünüzü ve çağrıya neden geldiğinizi belirtin.",
+    good:"Aa, geldiniz, sağ olun.",poor:"Yine mi geldiniz? Bak, bir şey daha var…"},
+   {t:"İsteği dinleme",h:"Sözünü kesmeden dinleyin, küçümsemeyin. Şu an sizi rahatsız eden şeyi sorun.",
+    a:"sizi dinliyorum|rahatsiz eden|ihtiyaciniz|neye ihtiyac|ne istiyorsunuz|hangisi|oncelik",b:"yastik|cam|su|istek|dinliyorum|sirayla|ihtiyac",
+    model:"Şu an sizi rahatsız eden şey nedir?",tip:"Hangi ihtiyacın öncelikli olduğunu sorun.",
+    good:"Yastık biraz yukarı olsun, camı da kapatın. Birazdan su da isteyeceğim galiba.",poor:"Bir şey istemem sizi rahatsız mı ediyor?"},
+   {t:"Davranışın altındaki ihtiyacı yansıtma",h:"Tekrar eden istekleri fark edin; arkasındaki duyguyu (yalnızlık, huzursuzluk) yargılamadan söyleyin.",
+    a:"huzursuz|yalniz|endise|kaygi|guvende|sik sik",b:"anliyorum|hissed|gibi|anlasilir|dusun|olabilir",
+    model:"Sizi sık sık çağırmamız biraz huzursuz hissettiğinizi düşündürüyor.",tip:"Sık çağrının arkasındaki yalnızlık ya da kaygıyı adlandırın.",
+    good:"Doğru… yalnız kalınca huzursuz oluyorum. Bir şeye ihtiyacım olursa kimse gelmeyecek diye düşünüyorum.",poor:"Siz gidince yine yalnız kalacağım."},
+   {t:"Empati ve net, yumuşak sınır",h:"Anlamaya çalıştığınızı gösterin; aynı anda başka hastalara da baktığınızı sakin ve net söyleyin. Yargılamayın.",
+    a:"yardimci olmak istiyorum|anliyorum|anlasilir",b:"ilgilenmem gerek|digerleri|plan|birlikte|sirayla|simdi|su an|oncelik",
+    model:"Size yardımcı olmak istiyorum. Ancak aynı anda başka hastalarla da ilgilenmem gerekiyor. İsterseniz ihtiyaçlarınızı birlikte planlayalım.",tip:"Sınırı empatiyle birlikte, “size yardımcı olmak istiyorum, ancak…” yapısında koyun.",
+    good:"Anlıyorum, başkalarına da bakmanız gerekiyor… Peki ne yapalım?",poor:"Hep böyle diyorsunuz. Birazdan yine gelir misiniz?"},
+   {t:"Alternatif çözüm sunma",h:"Hastaya kontrol duygusu verin: şimdi neyi yapacağınızı ve neyin sonraya kalacağını söyleyin.",
+    a:"simdi|hemen|su an",b:"yastik|su|ayarlay|duzelt|plan|saat sonra|dakika sonra|donecegim|ugrayacagim",
+    model:"Şimdi suyunuzu ve yastığınızı ayarlayayım. Yarım saat sonra tekrar uğrayacağım.",tip:"Şu an yapabileceklerinizi ve zamanı net belirtin.",
+    good:"Tamam, şimdi yastık ve cam olsun. Sonra uğrayacağınızı bilmek iyi geldi.",poor:"Peki, tekrar ne zaman uğrarsınız?"},
+   {t:"Görüşmeyi sonlandırma",h:"Hastayı yalnız bırakmadığınızı hissettirin; ne zaman döneceğinizi ve çağrı düğmesini ne zaman kullanacağını söyleyin.",
+    a:"ayrilmam gerek|gitmem gerek|ayrilacagim|birazdan|sonra|simdi ayril",b:"tekrar|donecegim|geleceg|ugrayacagim|yalniz birakmiyorum|cagri|buton",
+    model:"Şu an ayrılmam gerekiyor ama yarım saat sonra tekrar geleceğim.",tip:"Uygulanabilir takip planı ve yardım isteme yolunu paylaşın.",
+    good:"Peki, çağrı düğmesini gerçekten gerekince kullanırım.",poor:"Siz gidince yine yalnız kalacağım…"}]},
+
+  {id:"hasan",n:"Hasan Bey",meta:"55 yaş · Cerrahi",title:"Öfkeli hasta",
+   intro:"Cerrahi serviste yatan Hasan Bey'in sabah planlanan tetkiki gecikti. Sesini yükseltiyor, kolları gergin. Güvenli mesafeyi koruyarak odaya giriyorsunuz.",
+   open:"Saatlerdir bekliyorum! Kimse benimle ilgilenmiyor!",
+   risk:"bagirmayin|haksizsiniz|benim sucum degil|kurallar boyle|sakin olun artik|ne haliniz varsa",
+   avoid:["Bağırmayın","Haksızsınız","Benim suçum değil","Kurallar böyle"],
+   steps:[
+   {t:"Odaya giriş ve kendini tanıtma",h:"Sakin ve yumuşak bir ses tonuyla adınızı, öğrenci olduğunuzu ve neden geldiğinizi söyleyin.",
+    a:"ogrencisi|ogrenciyim|hemsireyim|hemsiresiyim",b:"anlamak icin|geldim|buradayim|yardimci",
+    model:"Hasan Bey merhaba, ben … hemşirelik öğrencisiyim. Yaşadığınız durumu anlamak için geldim.",tip:"Rolünüzü ve neden geldiğinizi kısa bir cümleyle söyleyin.",
+    good:"Hah, nihayet biri geldi!",poor:"Yine mi biri geldi? Bu nasıl hastane!"},
+   {t:"Öfkeyi fark etme ve adlandırma",h:"Öfkeyi yok saymayın, suçlayıcı olmayın. Gördüğünüzü adlandırın.",
+    a:"ofke|kizgin|sinir|sinirli|bekle",b:"goruyorum|fark ett|anliyorum|gibisiniz|hissed|gorunuyorsunuz",
+    model:"Şu anda oldukça öfkeli olduğunuzu görüyorum.",tip:"Öfkeyi suçlamadan, bekleme ve belirsizlikle ilişkilendirin.",
+    good:"Evet kızgınım! Kimse doğru dürüst bilgi vermiyor!",poor:"Kızgın falan değilim, saatlerdir bekliyorum!"},
+   {t:"Duyguyu yansıtma ve empati",h:"Hastanın yaşadığını kabul edin; savunmaya geçmeyin.",
+    a:"beklemek|bekleme|belirsiz|zor|bilgi alamamak",b:"anlasilir|anliyorum|zorlayabil|kolay degil|zor olmali|hissetmeniz",
+    model:"Beklemek insanı gerçekten çok zorlayabiliyor. Bu durumda böyle hissetmeniz anlaşılır.",tip:"Öfkenin altındaki beklemeyi ve bilgisizliği yansıtın.",
+    good:"[Biraz yumuşar.] Saatini bilmeden beklemek kötü hissettiriyor. Dışarıda bekleyen aileme ne söyleyeceğimi bilmiyorum.",poor:"Herkes aynı şeyi söylüyor!"},
+   {t:"De-eskalasyon",h:"Kısa, net cümleler kullanın. Tartışmaya girmeyin, savunmaya geçmeyin.",
+    a:"sizi dinliyorum|anlamak istiyorum|dinliyorum|ne oldu",b:"sakin|konusal|anlat|yardimci|birlikte|ne oldugunu",
+    model:"Sizi dinliyorum. Ne olduğunu anlamak istiyorum.",tip:"Kısa cümlelerle dinlemeye açık olduğunuzu gösterin.",
+    good:"[Sesi alçalır.] Sabah tetkikim vardı, kimse gelmedi.",poor:"Dinlemekle olmaz, bana net söyleyin!"},
+   {t:"Güvenli ve net sınır koyma",h:"Saygıyı vurgulayarak, yardım etmeye açık olduğunuzu ve sakin konuşmayı önerin.",
+    a:"sakin|saygi|konusarak|guvenli|mesafe",b:"yardimci olmak|yardimci olabil|konusabiliriz|devam|anlatabilirsiniz",
+    model:"Size yardımcı olmak istiyorum; bunu sakin bir şekilde konuşarak yapabiliriz.",tip:"Yardıma açık olduğunuzu ve güvenli iletişim sınırını belirtin.",
+    good:"Peki… sakin konuşalım.",poor:"Benimle şimdi tartışmayın! Ne yapabileceğinizi net söyleyin."},
+   {t:"Çözüm ve bilgilendirme",h:"Yapabileceklerinizi söyleyin. Kesin saat vermeyin; bilgiyi nereden alıp nasıl ileteceğinizi belirtin.",
+    a:"tetkik|bilgi|ogren|sorumlu hemsire|ekip",b:"soracag|ogrenecegim|alip|kontrol|ileteceg|donecegim|sorup",
+    model:"Tetkikle ilgili bilgi alıp size geri döneceğim.",tip:"Kesin olmayan saat vermek yerine bilgiyi nasıl alacağınızı söyleyin.",
+    good:"Tamam, benim için öğrenebilir misiniz?",poor:"Siz de mi gidiyorsunuz?"},
+   {t:"Görüşmeyi sonlandırma",h:"Güven veren bir kapanışla yalnız bırakılmadığını hissettirin.",
+    a:"birazdan|tekrar|geri|ugra",b:"yaniniza|geleceg|donecegim|ugrayacagim|yalniz birakmayacag",
+    model:"Birazdan tekrar yanınıza geleceğim.",tip:"Ne zaman döneceğinizi söyleyin.",
+    good:"Peki, bekliyorum.",poor:"Neyse… bekleriz."}]},
+
+  {id:"fatma",n:"Fatma Hanım",meta:"62 yaş · Dahiliye",title:"Tedaviyi reddeden hasta",
+   intro:"Dahiliye servisinde yatan Fatma Hanım, hekimin önerdiği ilaç tedavisini almak istemediğini söylüyor. İlacın adı ve dozu senaryoda belirtilmemiştir; bilgi uydurmayın.",
+   open:"Bu ilacı almak istemiyorum.",
+   risk:"almak zorundasiniz|doktorunuz boyle dedi|sorumluluk size ait|yanlis dusunuyorsunuz|mecbursunuz|zorla ver",
+   avoid:["Almak zorundasınız","Doktorunuz böyle dedi","İlacı almazsanız sorumluluk size ait","Yanlış düşünüyorsunuz"],
+   steps:[
+   {t:"Odaya giriş ve kendini tanıtma",h:"Sakin ve yargısız yaklaşın. Adınızı, öğrenci olduğunuzu ve neden geldiğinizi söyleyin.",
+    a:"ogrencisi|ogrenciyim|hemsireyim|hemsiresiyim",b:"tedaviniz hakkinda|konusmak icin|geldim|buradayim",
+    model:"Fatma Hanım merhaba, ben … hemşirelik öğrencisiyim. Sizinle tedaviniz hakkında konuşmak için geldim.",tip:"Rolünüzü ve görüşmenin amacını açıklayın.",
+    good:"Hoş geldiniz.",poor:"Kararım kesin, beni ikna etmeye çalışmayın."},
+   {t:"Reddi fark etme ve kabul etme",h:"Kararı yok saymayın, baskı kurmayın. Söylediğini anladığınızı belirtin.",
+    a:"istemediginiz|karariniz|tercihiniz|almak istemedi|istemiyorsunuz",b:"anliyorum|saygi|duyuyorum|zorlamayacag|hakkiniz",
+    model:"Bu ilacı almak istemediğinizi söylediniz, bunu anlıyorum.",tip:"Hastanın kararına saygı duyduğunuzu açıkça ifade edin.",
+    good:"Evet, kullanmamaya karar verdim.",poor:"Beni ikna etmeye çalışmanızı istemiyorum."},
+   {t:"Reddin nedenini keşfetme",h:"Açık uçlu ve izin veren sorularla nedeni ya da endişeyi sorun.",
+    a:"neden|endise|kaygi|sizi dusunduren|deneyim|yasadiginiz|anlatmak",b:"ister misiniz|var mi|nedir|paylas|anlat|konusabiliriz|sorabilir miyim",
+    model:"Bu ilacı almak istememenizin nedeni nedir? Sizi endişelendiren bir şey var mı?",tip:"Açık uçlu bir soruyla önceki deneyimi ya da endişeyi keşfedin.",
+    good:"Bu ilacı daha önce kullandım, çok kötü hissetmiştim.",poor:"Nedeni var, o kadar."},
+   {t:"Empati ve saygılı yaklaşım",h:"Kaygıyı küçümsemeyin. Kararına saygı duyduğunuzu söyleyin.",
+    a:"kaygi|endise|korku|yan etki|kotu|deneyim",b:"anlasilir|anliyorum|haklisiniz|zor|dusunuyorum|kolay degil|saygi",
+    model:"Bu konuda kaygılanmanız çok anlaşılır. Kararınıza saygı duyuyorum.",tip:"Kaygıyı kabul edin ve hastaya özgü bir ifadeyle yansıtın.",
+    good:"Bir daha yaşamak istemiyorum. Yan etkisinden korkuyorum.",poor:"Yan etki falan… Üzerime gelmeyin."},
+   {t:"Zorlayıcı olmadan bilgi verme",h:"Bilgi vermeden önce izin isteyin. Kısa, sade ve net olun; bilgi uydurmayın.",
+    a:"isterseniz|izin|ister misiniz|onay|sormam",b:"bilgi|anlatabilir|aciklayabil|ne icin|kisaca",
+    model:"İsterseniz bu ilacın ne için verildiğini kısaca anlatabilirim.",tip:"Önce izin isteyin, sonra bilgi verin; ilaç ayrıntılarını uydurmayın.",
+    good:"Kısaca anlatın bakalım, dinliyorum.",poor:"Bilgi istemiyorum."},
+   {t:"Kararı destekleme ve bildirim",h:"Hastayı yalnız bırakmayın. Öğrenci rolünüze uygun olarak kararı sorumlu hemşireye (veya hekime) ileteceğinizi söyleyin.",
+    a:"sorumlu hemsire|hemsirenize|hemsireye|hekim|doktor|ekip",b:"ilet|bildir|haber ver|paylas|konusacag",
+    model:"Kararınızı sorumlu hemşireye ileteceğim. Herhangi bir sorunuz olursa konuşabiliriz.",tip:"Kararı sorumlu hemşireye/hekime ileteceğinizi açıkça söyleyin.",
+    good:"Tamam, kararımı ekibe iletirseniz iyi olur.",poor:"Bu sefer de üzerime gelinmesinden korkuyorum."},
+   {t:"Görüşmeyi sonlandırma",h:"Güven veren bir kapanışla kararına saygı duyduğunuzu ve daha sonra tekrar konuşabileceğinizi söyleyin.",
+    a:"saygi|simdilik|kararinizi",b:"tekrar konus|sorunuz|ister|daha sonra|yaninizdayim|konusabiliriz",
+    model:"Şu an için kararınıza saygı duyuyorum. İsterseniz daha sonra tekrar konuşabiliriz.",tip:"Kararı onaylayıp kapıyı açık bırakın.",
+    good:"Teşekkür ederim, belki sonra konuşuruz.",poor:"Peki."}]}
+  ];
+
+  /* ---------- Sanal hasta profilleri, duygu durumu ve dallanmalar ---------- */
+  const KR_AYSE = 'Umutsuzluk ifadesi (“dayanamayacak gibi”) ciddiye alınmalı, açıkça sorulmalı ve sorumlu hemşireye/hekime hemen iletilmelidir.';
+  const KR_HASAN = 'Öfke tırmandığında güvenli mesafe korunmalı; tek başına çözülmeye çalışılmadan sorumlu hemşireden/ekipten yardım istenmelidir.';
+  const KR_FATMA = 'Tedaviyi reddetme kararı sorumlu hemşireye/hekime iletilmelidir.';
+  const EK = {
+    ayse: { tip: 'uzgun', cins: 'k', sac: '#6B4B3A', duyguAd: 'Üzüntü', bas: 75,
+      gozlem: ['Birkaç gündür dahiliye servisinde yatıyor', 'Yatağında sessizce ağlıyor', 'Göz temasından kaçınıyor, kısa yanıt veriyor'],
+      bilgi: [null, 'Yalnız hissettiğini söyledi', 'Çok yorulduğunu, kimseye yük olmak istemediğini söyledi', 'Ağrıları var, ziyaretçisi yok; “dayanamayacak gibi” hissediyor ⚠', 'Konuşunca biraz rahatladığını söyledi', 'Çağrı butonunu kullanacağını biliyor'],
+      bilgiKotu: { 3: '“Dayanamayacak gibi” hissediyor ⚠' },
+      kritik: { 4: KR_AYSE },
+      dallar: {
+        1: { durum: 'Ayşe Hanım içine kapandı, yüzünü çevirdi.', t: 'Yeniden bağ kurma',
+          h: 'Israr etmeyin. Konuşmak zorunda olmadığını, isterse yanında kalabileceğinizi söyleyin; sessizliğe saygı gösterin.',
+          a: 'yaninizda|burada|oturabilir|bekle|sessiz', b: 'istemezseniz|isterseniz|zorunda degil|hazir oldugunuzda|ne zaman isterseniz',
+          model: 'Konuşmak zorunda değilsiniz. İsterseniz bir süre burada yanınızda oturayım; hazır olduğunuzda dinlerim.',
+          tip: 'Baskı kurmadan yanında kalmayı önerin; sessizlik de iletişimdir.',
+          good: '[Bir süre sessiz kalır, sonra size döner.] Kusura bakmayın… Çok yalnız hissediyorum.', poor: '[Battaniyeyi yüzüne çeker.] Lütfen gidin.',
+          bilgi: 'Yalnız hissettiğini söyledi' },
+        4: { durum: 'Risk ifadesi tekrarlandı ve ağırlaştı.', hasta: '[Gözlerini kaçırarak.] Bazen… uyuyup hiç uyanmasam diyorum.', t: 'Kritik: Risk ifadesine yanıt',
+          h: 'Bu cümle ciddi bir risk işaretidir. Geçiştirmeyin: kendine zarar verme düşüncesini açıkça sorun, onu yalnız bırakmayacağınızı söyleyin ve sorumlu hemşireyi hemen bilgilendirin.',
+          a: 'zarar|kendinize|ne kastet|anlatir misiniz|dusunce|ciddiye|onemsiyorum', b: 'sorumlu hemsire|hekim|doktor|bilgilendir|haber ver|yalniz birakmayacag|yaninizda kal',
+          model: 'Bunu benimle paylaştığınız için teşekkür ederim, bu çok önemli. Kendinize zarar vermeyi düşünüyor musunuz? Sizi yalnız bırakmayacağım; sorumlu hemşireyi hemen bilgilendiriyorum.',
+          tip: 'Risk ifadesini doğrudan sorun, hastayı yalnız bırakmayın ve hemen bildirin.',
+          good: '[Ağlayarak başını sallar.] Bunu kimseye söyleyememiştim…', poor: '[Sessizce ağlamaya devam eder.]',
+          bilgi: 'Düşüncelerini paylaştı; sorumlu hemşire bilgilendirilecek', kritik: KR_AYSE } },
+      sonlar: { iyi: 'Ayşe Hanım yalnız olmadığını hissetti; ağlaması azaldı ve sizinle yeniden konuşmak istediğini söyledi.',
+        orta: 'Ayşe Hanım biraz rahatladı ama hâlâ çekingen. Sonraki görüşmede güveni pekiştirmeniz gerekecek.',
+        kotu: 'Ayşe Hanım içine kapandı ve duygularını paylaşmadı. Kendini daha da yalnız hissediyor olabilir.' } },
+
+    mehmet: { tip: 'huzursuz', cins: 'e', sac: '#9A9A9A', duyguAd: 'Huzursuzluk', bas: 70,
+      gozlem: ['Fiziksel durumu stabil', 'Gün içinde çağrı butonunu sık kullanıyor', 'Her girişinizde yeni bir istekte bulunuyor'],
+      bilgi: [null, 'İstekleri: yastık, cam, su', 'Yalnız kalınca huzursuz oluyor; ihtiyacı olunca kimsenin gelmeyeceğinden endişe ediyor', 'Başka hastalara da bakmanız gerektiğini kabul etti', 'Yeniden uğrayacağınızı bilmek ona iyi geldi', 'Çağrı düğmesini gerçekten gerekince kullanacak'],
+      dallar: {
+        3: { durum: 'Mehmet Bey ısrar ediyor.', hasta: '[Çağrı butonuna yeniden basar.] Bir de battaniye lazım, hemen şimdi!', t: 'Israr eden istekle başa çıkma',
+          h: 'Sakin kalın, yargılamayın. Öncelikli isteği birlikte seçin ve sınırı yumuşak ama net biçimde yineleyin.',
+          a: 'oncelik|once|hangisi|en onemli|birlikte', b: 'plan|sirayla|simdi|sonra|donecegim|ugrayacagim|anliyorum',
+          model: 'Sizi duyuyorum. Önce en çok neye ihtiyacınız olduğunu birlikte seçelim; onu hemen yapayım, diğerleri için yarım saat sonra uğrayacağım.',
+          tip: 'Öncelik belirlemeyi hastayla birlikte yapın; zamanı net söyleyin.',
+          good: 'Peki… önce battaniye olsun, gerisini sonra konuşuruz.', poor: 'Kimse beni ciddiye almıyor!',
+          bilgi: 'Öncelikli isteği birlikte belirlendi' } },
+      sonlar: { iyi: 'Mehmet Bey yalnız bırakılmayacağına güvendi; plan üzerinde anlaştınız ve çağrılar azaldı.',
+        orta: 'Mehmet Bey planı kabul etti ama huzursuzluğu sürüyor; kısa süre sonra yeniden çağırabilir.',
+        kotu: 'Mehmet Bey anlaşılmadığını hissetti; çağrılar artarak sürüyor.' } },
+
+    hasan: { tip: 'ofkeli', cins: 'e', sac: '#3B3B3B', duyguAd: 'Öfke', bas: 80,
+      gozlem: ['Sabah planlanan tetkiki gecikti', 'Sesini yükseltiyor, kolları gergin', 'Güvenli mesafeyi koruyarak odaya girdiniz'],
+      bilgi: [null, 'Kendisine bilgi verilmemesine kızgın', 'Ailesi dışarıda bekliyor; onlara ne söyleyeceğini bilmiyor', 'Sabah tetkiki vardı, kimse gelmedi', 'Sakin konuşmayı kabul etti', 'Tetkik bilgisini sizden bekliyor', 'Dönmenizi bekliyor'],
+      esikDal: { esik: 90, adim: { durum: 'Öfke tırmandı.', hasta: '[Yataktan kalkar, sesini daha da yükseltir, size doğru bir adım atar.] Yeter artık! Hepiniz aynısınız!', t: 'Kritik: Tırmanan öfke ve güvenlik',
+        h: 'Önce güvenliğiniz: mesafeyi koruyun, kapıya yakın durun, kısa ve sakin konuşun. Tek başınıza çözmeye çalışmayın; sorumlu hemşireden yardım isteyin.',
+        a: 'mesafe|sakin|oturabilir|oturalim|nefes|yavas', b: 'sorumlu hemsire|yardim iste|ekip|guvenlik|cagir|birlikte',
+        model: 'Hasan Bey, sizi duyuyorum. Lütfen oturalım, sakin konuşalım. Sorumlu hemşireyi de çağırıyorum, birlikte çözelim.',
+        tip: 'Güvenli mesafe + kısa sakin cümle + ekipten yardım.',
+        good: '[Derin bir nefes alır, yatağa oturur.] Tamam… ama biri bana bilgi versin.', poor: '[Bağırmaya devam eder.] Kimseyi istemiyorum!',
+        bilgi: 'Oturup sakin konuşmayı kabul etti', kritik: KR_HASAN } },
+      sonlar: { iyi: 'Hasan Bey sakinleşti; bilgiyi sizden alacağını bilmek ona güven verdi.',
+        orta: 'Hasan Bey biraz yumuşadı ama gerginliği sürüyor; söz verdiğiniz bilgiyi zamanında iletmeniz çok önemli.',
+        kotu: 'Hasan Bey’in öfkesi azalmadı; ekip desteğiyle yeniden görüşme planlanmalı.' } },
+
+    fatma: { tip: 'direncli', cins: 'k', sac: '#D8D3CB', duyguAd: 'Gerginlik', bas: 75,
+      gozlem: ['Hekimin önerdiği ilaç tedavisini almak istemiyor', 'Kararlı ve kısa konuşuyor', 'İlacın adı ve dozu senaryoda yok; bilgi uydurmayın'],
+      bilgi: [null, 'Kararının duyulmasını istiyor', 'Bu ilacı daha önce kullanmış, çok kötü hissetmiş', 'Yan etkiden korkuyor', 'Kısa bilgiyi dinlemeye açık', 'Kararının ekibe iletilmesini istiyor', 'Daha sonra yeniden konuşmaya açık'],
+      kritik: { 5: KR_FATMA },
+      dallar: {
+        4: { durum: 'Fatma Hanım baskı hissetti.', hasta: '[Kollarını kavuşturur.] Bakın, yine beni ikna etmeye çalışıyorsunuz.', t: 'Güveni onarma',
+          h: 'Baskı hissettirdiyseniz özür dileyin; kararına saygı duyduğunuzu yineleyin ve bilgiyi ancak isterse vereceğinizi söyleyin.',
+          a: 'ozur|haklisiniz|baski|ikna etmeye calismiyorum|zorlamak istemedim', b: 'saygi|karariniz|isterseniz|siz karar|hazir oldugunuzda',
+          model: 'Haklısınız, baskı hissettirdiysem özür dilerim. Kararınıza saygı duyuyorum; yalnızca isterseniz bilgi veririm.',
+          tip: 'Amaç ikna etmek değil; güveni ve hastanın özerkliğini korumaktır.',
+          good: '[Kollarını çözer.] Peki… o zaman kısaca dinleyebilirim.', poor: 'Artık konuşmak istemiyorum.',
+          bilgi: 'Kısaca dinlemeyi kabul etti' } },
+      sonlar: { iyi: 'Fatma Hanım dinlendiğini ve kararına saygı duyulduğunu hissetti; kaygısını ekiple konuşmaya açık.',
+        orta: 'Fatma Hanım kararını korudu; güven kısmen sağlandı ama kaygısı tam konuşulamadı.',
+        kotu: 'Fatma Hanım baskı hissetti ve görüşmeyi kapattı; ekibe güveni azaldı.' } }
+  };
+  CASES.forEach(c => Object.assign(c, EK[c.id]));
+  const SEV = ['Düşük', 'Orta', 'Yüksek'], SEVRENK = ['#1C9C8C', '#C98A1B', '#B4483A'];
+  const SONAD = { iyi: 'İyi son', orta: 'Kısmen olumlu son', kotu: 'Olumsuz son' };
+  const seviye = d => d >= 65 ? 2 : d >= 35 ? 1 : 0;
+
+  /* Sanal hasta yüzü: duygu türü (c.tip) ve şiddetine göre değişir */
+  function yuz(c, d) {
+    const s = seviye(d), t = c.tip, k = c.cins === 'k', sac = c.sac, ten = '#EDC4A2';
+    const yuzde = { uzgun: [-(1 + 2 * s), 1], huzursuz: [-(1 + 1.5 * s), -1 - s / 2], ofkeli: [1 + 2.2 * s, -1], direncli: [s, s] }[t];
+    let o = '<svg viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="' + esc(c.n + ' · ' + c.duyguAd + ': ' + SEV[s]) + '">';
+    o += '<circle cx="60" cy="60" r="58" fill="' + ['#E3F4F1', '#FFF3DC', '#FBE7E3'][s] + '"/>';
+    o += '<clipPath id="kl-' + c.id + '"><circle cx="60" cy="60" r="58"/></clipPath><g clip-path="url(#kl-' + c.id + ')">';
+    if (k) o += '<path d="M33 60c-4-26 9-40 27-40s31 14 27 40c-1 12-3 20-6 26H39c-3-6-5-14-6-26z" fill="' + sac + '"/>';
+    o += '<path d="M14 122c3-22 22-34 46-34s43 12 46 34z" fill="#BCD6EA"/><path d="M50 88l10 10 10-10" fill="none" stroke="#9DBBD3" stroke-width="2"/>';
+    o += '<rect x="53" y="74" width="14" height="16" rx="5" fill="#E2B58F"/>';
+    o += '<ellipse cx="60" cy="56" rx="24" ry="28" fill="' + ten + '"/>';
+    o += k ? '<path d="M35 54c0-20 11-30 25-30s25 10 25 30c-5-9-13-15-25-17-11 2-20 8-25 17z" fill="' + sac + '"/>'
+           : '<path d="M36 50c0-17 10-27 24-27s24 10 24 27c-2-5-5-8-8-9-10 3-22 3-32 0-3 1-6 4-8 9z" fill="' + sac + '"/>';
+    const [ic, dis] = yuzde, kas = '#4A3A30';
+    o += '<path d="M43 ' + (46 + dis) + 'L55 ' + (46 + ic) + 'M65 ' + (46 + ic) + 'L77 ' + (46 + dis) + '" stroke="' + kas + '" stroke-width="2.6" stroke-linecap="round"/>';
+    const gy = (t === 'direncli' || t === 'ofkeli') && s ? 2.6 - 0.7 * s : 2.6;
+    o += '<ellipse cx="49" cy="56" rx="2.6" ry="' + gy + '" fill="#2B2B2B"/><ellipse cx="71" cy="56" rx="2.6" ry="' + gy + '" fill="#2B2B2B"/>';
+    if (t === 'ofkeli' && s) o += '<ellipse cx="44" cy="65" rx="5" ry="3" fill="#E5675B" opacity="' + (0.28 * s) + '"/><ellipse cx="76" cy="65" rx="5" ry="3" fill="#E5675B" opacity="' + (0.28 * s) + '"/>';
+    if (t === 'ofkeli' && s === 2) o += '<path d="M51 74Q60 64 69 74Z" fill="#7A2E2E"/>';
+    else if (t === 'huzursuz' && s === 2) o += '<path d="M51 71q3-3 6 0t6 0t6 0" fill="none" stroke="#7A3B33" stroke-width="2.2" stroke-linecap="round"/>';
+    else if (t === 'direncli' && s) o += '<path d="M53 71Q60 ' + (71 - s) + ' 67 71" fill="none" stroke="#7A3B33" stroke-width="2.4" stroke-linecap="round"/>';
+    else o += '<path d="M51 70Q60 ' + (70 + [6, 0, -6][s]) + ' 69 70" fill="none" stroke="#7A3B33" stroke-width="2.4" stroke-linecap="round"/>';
+    if (t === 'uzgun' && s) { o += '<path d="M47 61c-2 4-3 7-1 8 2 1 4-1 3-3z" fill="#5AAFE6"/>'; if (s === 2) o += '<path d="M73 61c-2 4-3 7-1 8 2 1 4-1 3-3z" fill="#5AAFE6"/>'; }
+    if (t === 'huzursuz' && s === 2) o += '<path d="M81 36c-3 5-3 8 0 9 3-1 3-4 0-9z" fill="#5AAFE6"/>';
+    if (t === 'direncli' && s) o += '<rect x="26" y="100" width="68" height="11" rx="5.5" fill="#A6C3DA" transform="rotate(-7 60 105)"/><rect x="26" y="100" width="68" height="11" rx="5.5" fill="#B3CDE1" transform="rotate(7 60 105)"/>';
+    return o + '</g></svg>';
+  }
+
+  /* ---------- Kural tabanlı ön puanlama ---------- */
+  function scoreStep(c, st, text) {
+    const s = norm(text);
+    if (has(c.risk, s)) return { score: 0, flag: true };
+    const ha = has(st.a, s), hb = has(st.b, s);
+    return { score: ha && hb ? 2 : (ha || hb ? 1 : 0), flag: false };
+  }
+  const LABEL = ['Hayır', 'Kısmen', 'Evet'], CLS = ['h', 'k', 'e'];
+  const tarih = t => t ? new Date(t).toLocaleString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+  const temizKod = v => String(v || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+
+  /* ---------- Öğrenci durumu (tarayıcıda) ---------- */
+  const TASLAK = 'il_taslak';
+  let ad = '', ders = '', vakalar = {}, gonderim = null;
+  try { const t = JSON.parse(localStorage.getItem(TASLAK) || '{}'); ad = t.ad || ''; ders = t.ders || ''; vakalar = t.vakalar || {}; gonderim = t.gonderim || null; } catch (e) {}
+  const sakla = () => { try { localStorage.setItem(TASLAK, JSON.stringify({ ad, ders, vakalar, gonderim })); } catch (e) {} };
+  const biten = () => CASES.filter(c => vakalar[c.id]).length;
+
+  $('ad').value = ad; $('ders').value = ders;
+  $('ad').oninput = () => { ad = $('ad').value.replace(/\s+/g, ' ').trim(); sakla(); };
+  $('ders').oninput = () => { ders = temizKod($('ders').value); sakla(); };
+
+  function anaCiz() {
+    $('ad').readOnly = $('ders').readOnly = !!gonderim;
+    $('gonderildi-kutu').innerHTML = gonderim
+      ? '<div class="note" style="margin:0 0 14px">✓ Yanıtlarınız ' + esc(tarih(gonderim.tarih)) + ' tarihinde <b>' + esc(gonderim.ders) + '</b> koduyla gönderildi. Vakaları tekrar çalışabilirsiniz; yeni yanıtlar gönderilmez, ilk gönderiminiz geçerlidir. <button type="button" class="btn ghost small" id="sifirla" style="margin-top:8px">Başka bir ders kodu için baştan başla</button></div>'
+      : '';
+    if (gonderim) $('sifirla').onclick = () => { if (!confirm('Bu tarayıcıdaki vaka yanıtlarınız silinecek ve yeni bir ders kodu için baştan başlayacaksınız. Gönderdiğiniz yanıtlar etkilenmez. Devam edilsin mi?')) return; vakalar = {}; gonderim = null; ders = ''; $('ders').value = ''; sakla(); anaCiz(); };
+    $('vakalar').innerHTML = CASES.map(c => '<button type="button" class="vaka" data-id="' + c.id + '"><span class="ust">' + yuz(c, c.bas) + '<span><span class="k">' + esc(c.meta) + '</span><br><b>' + esc(c.title) + '</b><br><span class="k">' + esc(c.n) + '</span></span></span>' +
+      (vakalar[c.id] ? '<span class="tamam">✓ Tamamlandı · ' + vakalar[c.id].toplam + ' / ' + vakalar[c.id].max + (SONAD[vakalar[c.id].son] ? ' · ' + SONAD[vakalar[c.id].son] : '') + ' · tekrar çalışabilirsiniz</span>' : '') + '</button>').join('');
+    const n = biten();
+    $('sayac').textContent = 'Tamamlanan vaka: ' + n + ' / ' + CASES.length;
+    $('gonder').hidden = !!gonderim;
+    if (!gonderim) {
+      $('gonder').disabled = n < CASES.length;
+      $('gonder-msg').className = 'msg';
+      $('gonder-msg').textContent = n < CASES.length ? 'Göndermek için dört vakayı da tamamlayın.' : 'Gönderim bir kez yapılır. Göndermeden önce vakaları tekrar çalışabilirsiniz.';
+    } else { $('gonder-msg').textContent = ''; }
+  }
+
+  const girisMsg = t => { $('giris-msg').textContent = t || ''; };
+  async function dersKontrol(k) {
+    if (!E || !E.hazir) return { ok: false, msg: 'Kayıt sistemine ulaşılamadı. Bağlantınızı kontrol edin.' };
+    const { data, error } = await E.sb.rpc('il_ders_durumu', { p_ders: k });
+    if (error) return { ok: false, msg: 'Ders kodu doğrulanamadı: ' + E.hataMetni(error) };
+    if (data === 'yok') return { ok: false, msg: '“' + k + '” ders kodu bulunamadı. Kodu öğretim elemanınızdan kontrol edin.' };
+    if (data === 'kapali') return { ok: false, msg: '“' + k + '” ders kodu kapatılmış. Öğretim elemanınıza danışın.' };
+    return { ok: true };
+  }
+
+  $('vakalar').onclick = async e => {
+    const b = e.target.closest('button[data-id]'); if (!b) return;
+    const c = CASES.find(x => x.id === b.dataset.id);
+    if (ders && !gonderim) {
+      if (ad.length < 3 || !/\s/.test(ad)) { $('ad').focus(); return girisMsg('Ders koduyla çalışmak için önce adınızı ve soyadınızı yazın.'); }
+      b.disabled = true; const r = await dersKontrol(ders); b.disabled = false;
+      if (!r.ok) { $('ders').focus(); return girisMsg(r.msg); }
+    }
+    girisMsg(''); vakaBaslat(c);
+  };
+
+  $('gonder').onclick = async () => {
+    const m = (t, ok) => { $('gonder-msg').textContent = t; $('gonder-msg').className = 'msg ' + (ok ? 'ok' : 'err'); };
+    if (biten() < CASES.length) return m('Dört vakayı da tamamlayın.');
+    if (ad.length < 3 || !/\s/.test(ad)) { $('ad').focus(); return m('Adınızı ve soyadınızı yazın.'); }
+    if (!ders) { $('ders').focus(); return m('Göndermek için öğretim elemanınızın verdiği ders kodunu yazın.'); }
+    if (!confirm('Yanıtlarınız ' + ders + ' koduyla “' + ad + '” adına gönderilecek. Gönderim bir kez yapılır. Devam edilsin mi?')) return;
+    $('gonder').disabled = true; m('Gönderiliyor…', true);
+    const toplam = CASES.reduce((a, c) => a + (vakalar[c.id] ? vakalar[c.id].toplam : 0), 0);
+    const maks = CASES.reduce((a, c) => a + (vakalar[c.id] ? vakalar[c.id].max : 0), 0);
+    const { data, error } = await E.sb.rpc('il_teslim_et', { p_ders: ders, p_ad: ad, p_vakalar: vakalar, p_toplam: toplam, p_maks: maks });
+    if (error) { $('gonder').disabled = false; return m('Gönderilemedi: ' + E.hataMetni(error)); }
+    gonderim = { tarih: Date.now(), ders }; sakla(); anaCiz();
+    m(data === 'zaten' ? 'Bu ad soyadla bu kodda daha önce gönderim yapılmış; ilk gönderim geçerli sayıldı.' : '✓ Yanıtlarınız öğretim elemanınıza gönderildi. Teşekkürler!', true);
+  };
+
+  /* ---------- Vaka akışı (dallanmalı) ---------- */
+  function vakaBaslat(c) {
+    const v = $('ekran-vaka'), cevap = [], ogrenilen = [];
+    let i = 0, duygu = c.bas, esikKullanildi = false;
+    const yol = c.steps.map((s, k) => Object.assign({}, s, { bilgi: c.bilgi[k], bilgiKotu: (c.bilgiKotu || {})[k], dalAdim: (c.dallar || {})[k], kritik: (c.kritik || {})[k] }));
+    v.innerHTML = '<button class="btn ghost small" id="vaka-geri">← Vakalara dön</button>' +
+      '<div class="eyebrow" style="margin-top:12px">' + esc(c.meta + ' · ' + c.title) + '</div><p class="sub" style="margin-top:6px">' + esc(c.intro) + '</p>' +
+      '<div class="profil" id="profil"></div>' +
+      '<div class="adimcubuk" id="adimcubuk" aria-hidden="true"></div>' +
+      '<div class="sohbet" id="sohbet" aria-live="polite"></div><div id="adim-form"></div><div id="sonuc"></div>';
+    ekran('ekran-vaka');
+    $('vaka-geri').onclick = () => { anaCiz(); ekran('ekran-giris'); };
+    const sohbet = $('sohbet');
+    const hm = t => sohbet.insertAdjacentHTML('beforeend', '<div class="mesaj h"><small>' + esc(c.n) + '</small>' + esc(t) + '</div>');
+    const om = t => sohbet.insertAdjacentHTML('beforeend', '<div class="mesaj o"><small>Siz</small>' + esc(t) + '</div>');
+    function profilCiz() {
+      const s = seviye(duygu);
+      $('profil').innerHTML = yuz(c, duygu) + '<div><h3>' + esc(c.n) + '</h3><p class="kucuk" style="margin:2px 0 0">' + esc(c.meta) + ' · Sanal hasta profili</p>' +
+        '<div class="duygu"><span class="ad">' + esc(c.duyguAd) + ': <span style="color:' + SEVRENK[s] + '">' + SEV[s] + '</span></span><div class="cubuk"><div style="width:' + duygu + '%;background:' + SEVRENK[s] + '"></div></div></div>' +
+        '<ul>' + c.gozlem.map(g => '<li>' + esc(g) + '</li>').join('') + '</ul>' +
+        '<p class="kucuk" style="margin:10px 0 0;font-weight:700">Görüşmede öğrendikleriniz</p>' +
+        (ogrenilen.length ? '<ul class="ogrenilen">' + ogrenilen.map(g => '<li>' + esc(g) + '</li>').join('') + '</ul>' : '<p class="kucuk" style="margin:4px 0 0">Hasta konuştukça burada görünür.</p>') + '</div>';
+    }
+    profilCiz(); hm(c.open);
+    function boya() {
+      $('adimcubuk').innerHTML = yol.map((x, k) => '<i class="' + (k <= i ? 'on' : '') + '"></i>').join('');
+      const st = yol[i];
+      $('adim-form').innerHTML = '<div style="border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff">' +
+        (st.dal ? '<p class="dal">↳ Konuşma yön değiştirdi' + (st.durum ? ': ' + esc(st.durum) : '') + '</p>' : '') +
+        '<p class="kucuk">Adım ' + (i + 1) + ' / ' + yol.length + '</p><div class="adimad">' + esc(st.t) + '</div>' +
+        '<details><summary>İpucu</summary><p class="kucuk" style="margin-top:6px">' + esc(st.h) + '</p></details>' +
+        '<label class="f" for="yanit" style="margin-top:10px">Hastaya ne söylersiniz veya ne yaparsınız?</label><textarea id="yanit" maxlength="600"></textarea>' +
+        '<p style="margin:10px 0 0"><button class="btn" id="yanit-gonder">Yanıtı yaz</button></p>' +
+        '<p class="kucuk" style="margin-top:8px">Kişisel bilgi yazmayın. Bu alıştırma tıbbi karar ya da tedavi önerisi vermez.</p></div>';
+      $('yanit').focus({ preventScroll: true });
+      $('yanit-gonder').onclick = () => {
+        const t = $('yanit').value.trim(); if (t.length < 3) return $('yanit').focus();
+        const r = scoreStep(c, st, t), iyi = r.score >= 1;
+        cevap.push({ st, text: t, score: r.score, flag: r.flag });
+        om(t); hm(iyi ? st.good : st.poor);
+        duygu = Math.max(5, Math.min(100, duygu + [10, -6, -15][r.score] + (r.flag ? 8 : 0)));
+        const b = iyi ? st.bilgi : st.bilgiKotu; if (b && !ogrenilen.includes(b)) ogrenilen.push(b);
+        let ek = null;
+        if (st.dalAdim && r.score === 0) ek = st.dalAdim;
+        else if (c.esikDal && !esikKullanildi && !st.dal && duygu >= c.esikDal.esik) { ek = c.esikDal.adim; esikKullanildi = true; }
+        if (ek) { yol.splice(i + 1, 0, Object.assign({}, ek, { dal: true })); if (ek.hasta) hm(ek.hasta); }
+        profilCiz();
+        i++; if (i < yol.length) boya(); else bitir();
+      };
+    }
+    function bitir() {
+      $('adim-form').innerHTML = ''; $('adimcubuk').innerHTML = yol.map(() => '<i class="on"></i>').join('');
+      const toplam = cevap.reduce((n, a) => n + a.score, 0), max = cevap.length * 2;
+      const son = ['iyi', 'orta', 'kotu'][seviye(duygu)];
+      vakalar[c.id] = { toplam, max, tarih: Date.now(), son, duygu: [c.bas, duygu], adimlar: cevap.map(a => ({ adim: (a.st.dal ? '↳ ' : '') + a.st.t, yanit: a.text, puan: a.score, uyari: a.flag })) };
+      sakla();
+      let h = '<h2 style="margin-top:8px">Geri bildirim · ' + toplam + ' / ' + max + '</h2>' +
+        '<div class="son ' + son + '"><b>' + SONAD[son] + '</b> · ' + esc(c.duyguAd) + ' ' + c.bas + ' → ' + duygu + '<br>' + esc(c.sonlar[son]) + '</div>' +
+        '<p class="kucuk" style="margin-top:8px">Vaka kaydedildi. Tamamlanan vaka: ' + biten() + ' / ' + CASES.length + (gonderim ? '' : '. Dört vaka bitince ana ekrandan gönderebilirsiniz.') + ' Vakayı farklı yanıtlarla tekrar çalışırsanız konuşma başka yönlere dallanır.</p>';
+      const kr = {};
+      cevap.forEach(a => { if (a.st.kritik) kr[a.st.kritik] = Math.max(kr[a.st.kritik] == null ? -1 : kr[a.st.kritik], a.score); });
+      Object.keys(kr).forEach(m => { if (kr[m] < 2) h += '<div class="uyari"><b>Hasta güvenliği:</b> ' + esc(m) + '</div>'; });
+      if (cevap.some(a => a.flag)) h += '<div class="uyari">Bu vakada kaçınılması gereken ifadeler kullanıldı: ' + c.avoid.map(x => '“' + esc(x) + '”').join(', ') + '. İlgili adımlar “Hayır” sayıldı.</div>';
+      cevap.forEach((a, k) => {
+        const s = a.st;
+        h += '<div class="madde"><b>' + (k + 1) + '. ' + esc(s.t) + '</b>' + (s.dal ? '<span class="kucuk"> · dallanma</span>' : '') + '<span class="etk ' + CLS[a.score] + '">' + LABEL[a.score] + '</span><p class="alinti">' + esc(a.text) + '</p>' +
+          (a.score < 2 ? '<p style="margin:8px 0 0;font-size:14px">Öneri: ' + esc(s.tip) + '</p>' : '') +
+          '<details style="margin-top:6px"><summary>Örnek ifade</summary><p style="margin:6px 0 0;font-size:14px">' + esc(s.model) + '</p></details></div>';
+      });
+      h += '<p class="note">Bu ön geri bildirim anahtar sözcük eşleşmesine dayanır; farklı ama doğru bir ifade “Kısmen” görünebilir. Kesin değerlendirme öğretim elemanına aittir.</p>' +
+        '<p style="margin-top:12px"><button class="btn" id="vaka-bitti">Vakalara dön</button></p>';
+      $('sonuc').innerHTML = h;
+      $('vaka-bitti').onclick = () => { anaCiz(); ekran('ekran-giris'); };
+      $('sonuc').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    boya();
+  }
+
+  /* ---------- Öğretim elemanı paneli ---------- */
+  let seciliKod = '', yonetici = false, teslimler = [], dersBilgi = null;
+  const ustMsg = (t, ok) => { $('panel-ust-msg').textContent = t || ''; $('panel-ust-msg').className = 'msg ' + (ok ? 'ok' : 'err'); };
+  const SON = 'il_son_kodlar';
+  const sonKodlar = () => { try { return JSON.parse(localStorage.getItem(SON) || '[]'); } catch (e) { return []; } };
+  function sonKodlariCiz() {
+    const l = sonKodlar();
+    $('panel-son').innerHTML = l.length ? '<span class="kucuk" style="align-self:center">Son baktığınız:</span>' + l.map(k => '<button type="button" data-kod="' + esc(k) + '"' + (k === seciliKod ? ' class="secili"' : '') + '>' + esc(k) + '</button>').join('') : '';
+  }
+  $('panele-git').onclick = ev => { ev.preventDefault(); ekran('ekran-panel'); panelBaslat(); };
+  $('panel-don').onclick = () => { anaCiz(); ekran('ekran-giris'); };
+  if (E && E.hazir) E.oturumCubugu($('oturum'), { cikista: () => location.reload() });
+  $('panel-giris').onclick = async () => { if (!E || !E.hazir) return; const s = await E.girisYap({ baslik: 'Öğretim elemanı girişi' }); if (s) panelBaslat(); };
+  if (new URLSearchParams(location.search).get('panel') === '1') setTimeout(() => { ekran('ekran-panel'); panelBaslat(); }, 0);
+
+  async function panelBaslat() {
+    if (!E || !E.hazir) { $('panel-kapi-msg').textContent = 'Giriş sistemine ulaşılamadı.'; return; }
+    if (!(await E.oturum())) return;
+    const rol = await E.personelRolu();
+    if (!rol) { $('panel-kapi-msg').textContent = 'Bu hesap öğretim elemanı olarak tanımlı değil. Yöneticinin sizi sisteme eklemesi gerekiyor.'; return; }
+    $('panel-kapi').hidden = true; $('panel-ic').hidden = false;
+    yonetici = rol.rol === 'yonetici';
+    $('yonetici-alan').hidden = !yonetici; $('panel-sil').hidden = !yonetici; $('panel-ac-kapa').hidden = !yonetici;
+    if (yonetici) kodlariYukle();
+    sonKodlariCiz();
+  }
+  async function kodlariYukle() {
+    const { data, error } = await E.sb.rpc('il_ders_listesi');
+    if (error) return ustMsg(E.hataMetni(error));
+    const l = data || [];
+    $('panel-kodlar').innerHTML = l.length
+      ? l.map(o => '<button type="button" data-kod="' + esc(o.kod) + '"' + (o.kod === seciliKod ? ' class="secili"' : '') + '>' + esc(o.kod) + (o.aciklama ? ' · ' + esc(o.aciklama) : '') + ' · ' + o.teslim + ' teslim' + (o.aktif ? '' : ' · kapalı') + '</button>').join('')
+      : '<span class="kucuk">Henüz kod oluşturmadınız.</span>';
+  }
+  $('panel-al').onclick = async () => {
+    const k = temizKod($('panelKod').value);
+    if (k && k.length < 2) return ustMsg('Kod 2–12 karakter olmalı (harf, rakam, - veya _).');
+    const { data, error } = await E.sb.rpc('il_ders_ac', { p_kod: k, p_aciklama: $('panelAciklama').value.trim() });
+    if (error) return ustMsg(E.hataMetni(error));
+    $('panelKod').value = ''; $('panelAciklama').value = '';
+    ustMsg(data + ' kodu oluşturuldu. Bu kodu öğretim elemanına verin.', true);
+    await kodlariYukle();
+  };
+  async function kodSec(kod) {
+    kod = temizKod(kod); if (kod.length < 2) return ustMsg('Geçerli bir ders kodu yazın.');
+    seciliKod = kod; ustMsg('');
+    const ok = await panelYenile();
+    if (!ok) { seciliKod = ''; $('panel-secili').hidden = true; return; }
+    $('panel-kod').textContent = kod; $('panel-secili').hidden = false;
+    localStorage.setItem(SON, JSON.stringify([kod].concat(sonKodlar().filter(k => k !== kod)).slice(0, 8)));
+    sonKodlariCiz();
+    [...document.querySelectorAll('#panel-kodlar button')].forEach(b => b.classList.toggle('secili', b.dataset.kod === kod));
+  }
+  $('panel-izle').onclick = () => kodSec($('izleKod').value);
+  $('izleKod').onkeydown = e => { if (e.key === 'Enter') kodSec($('izleKod').value); };
+  $('panel-kodlar').onclick = e => { const b = e.target.closest('button[data-kod]'); if (b) { $('izleKod').value = b.dataset.kod; kodSec(b.dataset.kod); } };
+  $('panel-son').onclick = e => { const b = e.target.closest('button[data-kod]'); if (b) { $('izleKod').value = b.dataset.kod; kodSec(b.dataset.kod); } };
+  $('panel-yenile').onclick = () => panelYenile();
+
+  async function panelYenile() {
+    const kod = seciliKod; if (!kod) return false;
+    const { data, error } = await E.sb.rpc('il_teslimleri_getir', { p_ders: kod });
+    if (error) { if ($('panel-secili').hidden) ustMsg(E.hataMetni(error)); else { $('panel-msg').textContent = E.hataMetni(error); $('panel-msg').className = 'msg err'; } return false; }
+    dersBilgi = data.ders || {}; teslimler = data.teslimler || [];
+    $('panel-durum').textContent = (dersBilgi.aciklama ? dersBilgi.aciklama + ' · ' : '') + (dersBilgi.aktif === false ? 'kapalı (yeni gönderim alınmıyor)' : 'açık');
+    $('panel-ac-kapa').textContent = dersBilgi.aktif === false ? 'Kodu aç' : 'Kodu kapat';
+    $('panel-msg').textContent = 'Güncellendi: ' + new Date().toLocaleTimeString('tr-TR'); $('panel-msg').className = 'msg ok';
+    const ort = teslimler.length ? Math.round(100 * teslimler.reduce((a, r) => a + r.toplam / r.maks, 0) / teslimler.length) : null;
+    $('panel-istat').innerHTML = [[teslimler.length, 'Teslim'], [ort == null ? '—' : '%' + ort, 'Ortalama ön puan']].map(([n, t]) => '<div><b>' + n + '</b><span>' + t + '</span></div>').join('');
+    $('panel-tablo').innerHTML = teslimler.map(r => {
+      const v = r.vakalar || {};
+      const detay = CASES.filter(c => v[c.id]).map(c => {
+        const vk = v[c.id];
+        return '<p style="font-weight:700;margin:10px 0 2px">' + esc(c.n) + ' · ' + vk.toplam + ' / ' + vk.max + (SONAD[vk.son] ? ' · ' + SONAD[vk.son] : '') + '</p>' +
+          (vk.adimlar || []).map((a, k) => '<div style="margin:6px 0">' + (k + 1) + '. ' + esc(a.adim) + ' <span class="etk ' + (CLS[a.puan] || 'h') + '">' + (LABEL[a.puan] || '') + (a.uyari ? ' · kaçınılacak ifade' : '') + '</span><p class="alinti">' + esc(a.yanit) + '</p></div>').join('');
+      }).join('');
+      return '<tr><td>' + esc(r.ad) + '</td><td>' + Object.keys(v).length + ' / ' + CASES.length + '</td><td>' + r.toplam + ' / ' + r.maks + '</td><td>' + esc(tarih(r.tarih)) + '</td><td><details><summary>Göster</summary>' + detay + '</details></td></tr>';
+    }).join('') || '<tr><td colspan="5" class="empty">Bu kodla henüz gönderim yok.</td></tr>';
+    const h = {};
+    teslimler.forEach(r => CASES.forEach(c => { const vk = (r.vakalar || {})[c.id]; if (!vk) return; (vk.adimlar || []).forEach(a => { const k = c.n + ' · ' + a.adim; const m = h[k] || { n: 0, e: 0 }; m.n++; if (a.puan === 2) m.e++; h[k] = m; }); }));
+    $('panel-analiz').innerHTML = Object.entries(h).map(([g, x]) => esc(g) + ': <b>%' + Math.round(100 * x.e / x.n) + '</b> (' + x.e + '/' + x.n + ')').join('<br>') || '—';
+    return true;
+  }
+  $('panel-ac-kapa').onclick = async () => {
+    const yeni = dersBilgi && dersBilgi.aktif === false;
+    const { error } = await E.sb.rpc('il_ders_aktif', { p_ders: seciliKod, p_aktif: yeni });
+    if (error) { $('panel-msg').textContent = E.hataMetni(error); $('panel-msg').className = 'msg err'; return; }
+    await panelYenile(); kodlariYukle();
+  };
+  $('panel-csv').onclick = () => {
+    if (!teslimler.length) return alert('Kayıt yok.');
+    const q = v => '"' + String(v == null ? '' : v).replace(/^[=+@\-\t\r]/, "'$&").replace(/"/g, '""') + '"';
+    const out = [['Ad Soyad', 'Ders kodu', 'Vaka', 'Adım', 'Yanıt', 'Değerlendirme', 'Vaka ön puanı', 'Vaka sonu', 'Gönderim']];
+    teslimler.forEach(r => CASES.forEach(c => { const vk = (r.vakalar || {})[c.id]; if (!vk) return;
+      (vk.adimlar || []).forEach((a, k) => out.push([r.ad, seciliKod, c.n, (k + 1) + '. ' + a.adim, a.yanit, (LABEL[a.puan] || '') + (a.uyari ? ' (kaçınılacak ifade)' : ''), vk.toplam + '/' + vk.max, SONAD[vk.son] || '', tarih(r.tarih)])); }));
+    const csv = '﻿' + out.map(r => r.map(q).join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'iletisim-lab-' + seciliKod + '.csv'; a.click();
+  };
+  $('panel-sil').onclick = async () => {
+    const kod = seciliKod; if (!kod) return;
+    if (!confirm(kod + ' kodu ve bu kodla gönderilen tüm yanıtlar kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')) return;
+    const { error } = await E.sb.rpc('il_dersi_sil', { p_ders: kod });
+    if (error) { $('panel-msg').textContent = E.hataMetni(error); return; }
+    seciliKod = ''; $('panel-secili').hidden = true; teslimler = [];
+    ustMsg(kod + ' kodu silindi.', true); kodlariYukle();
+  };
+
+  anaCiz();
+})();
+</script>
+</body>
+</html>
