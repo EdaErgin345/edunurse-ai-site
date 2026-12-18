@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NurseMotion · Hasta pozisyonları klinik yarışması | EduNurse AI</title>
+<meta name="description" content="Hemşirelik öğrencileri için pozisyon oyunu: sanal hastaya pozisyon ver, yatağın açısını ayarla, destek yastıklarını yerleştir. 10 pozisyon, 20 klinik vaka, 8 hata avı, takım puanı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Newsreader:wght@500&family=Instrument+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#13233A;--teal:#33D1BE;--teal-d:#0F7C74;--teal-l:#D6F2EE;--cream:#F6F4EE;--paper:#FDFCF9;--line:#D8D2C4;--line-l:#E6E1D5;--ink:#17262A;--muted:#4B5D61;--bad:#B4483A;--warn-bg:#FBEFE3;--warn:#6B4A1F}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Instrument Sans',system-ui,sans-serif;color:var(--ink);background:var(--cream);line-height:1.5}
+button,input,select{font:inherit}
+button{cursor:pointer;border:1px solid var(--navy);border-radius:999px;padding:10px 18px;font-weight:600;background:var(--navy);color:var(--paper)}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.5;cursor:default}
+.ghost{background:transparent;color:var(--navy)}
+.teal{background:var(--teal);border-color:var(--teal);color:var(--navy)}
+header{background:var(--navy);color:var(--paper);padding:16px 0 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center;color:var(--paper);text-decoration:none}.brand b{font-family:'Fraunces',serif;font-weight:600;font-size:17px}
+.brand img{width:40px;height:40px;border-radius:50%;display:block;flex-shrink:0}
+.eyebrow{font-family:'IBM Plex Mono',monospace;color:var(--teal);font-size:13px;letter-spacing:2px;margin-top:14px}
+header h1{font-family:'Newsreader',serif;font-weight:500;font-size:clamp(28px,4.5vw,42px);line-height:1.08;margin:4px 0 4px}
+header p{margin:0 0 14px;color:#D6F2EE}
+.nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
+.nav button{background:transparent;border:0;border-radius:12px 12px 0 0;color:#C9D6DA;padding:10px 14px;white-space:nowrap}
+.nav button.active{background:var(--cream);color:var(--navy)}
+main{padding:20px 0 10px}
+h2{font-family:'Newsreader',serif;font-weight:500;font-size:24px;color:var(--navy);margin:0 0 8px}
+h3{margin:0 0 8px}
+p{margin:0 0 10px}
+.tag{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:1.5px;color:var(--teal-d)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:16px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.fields{display:grid;gap:12px}
+label{display:grid;gap:6px;font-weight:600}
+input,select{border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px;width:100%;min-width:0;color:var(--ink)}
+input[type=range]{padding:0;accent-color:var(--teal-d)}
+.progress{height:8px;background:var(--line-l);border-radius:10px;overflow:hidden;margin:10px 0 14px}
+.progress span{display:block;height:100%;background:var(--teal);transition:width .3s}
+.scene{background:#EAF3F2;border-radius:14px;overflow:hidden;position:relative}
+canvas{display:block;width:100%;height:auto}
+.badge{position:absolute;left:12px;top:12px;background:#fff;padding:6px 11px;border-radius:10px;font-weight:700;font-size:14px;box-shadow:0 2px 7px #13233A1c}
+.muted{color:var(--muted);font-size:14px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:600;font-size:14px}
+.chip.on{background:var(--teal-l);border:2px solid var(--teal-d);color:var(--teal-d);padding:8px 11px}
+.status{padding:12px 14px;border-radius:12px;background:#E3F4EC;color:#1b6e47;margin:12px 0;line-height:1.5}
+.status.bad{background:var(--warn-bg);color:var(--warn)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.stat{font-family:'Newsreader',serif;font-size:34px;color:var(--navy)}
+.q{margin:12px 0;font-weight:700;font-size:19px}
+.choice{width:100%;text-align:left;margin:5px 0;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;font-weight:500}
+.choice.selected{border-color:var(--teal-d);background:var(--teal-l)}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line-l)}
+th{color:var(--muted);font-size:13.5px}
+.note{border-left:4px solid var(--teal);padding-left:12px}
+.tools{display:grid;gap:14px}
+.mission{background:var(--teal-l);padding:14px;border-radius:12px;margin-top:6px}
+.rank{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-l)}
+.poses{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}
+.poses button{background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:12px;text-align:left}
+.poses small{display:block;color:var(--muted);font-weight:400}
+footer{padding:24px 0 40px;color:var(--muted);font-size:12.5px;line-height:1.6}
+footer a{color:var(--teal-d)}
+.deneme{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.card{padding:15px}.chip{flex:1 1 140px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="bar"><a class="brand" href="../../index.html"><img src="../../uygulama/logo.png" alt="EduNurse AI logosu" width="40" height="40"><b>EduNurse AI</b></a><div class="oturum" id="oturum"></div></div>
+  <h1 style="margin-top:14px">NurseMotion</h1>
+  <p>Sanal hastaya pozisyon ver, yatağı ayarla, destekleri yerleştir.</p>
+  <nav class="nav" id="nav"><button data-page="home">Başlangıç</button><button data-page="lab">Pozisyon laboratuvarı</button><button data-page="game">Klinik görevler</button><button data-page="hunt">Hata avı</button><button data-page="teacher">Sonuçlar</button></nav>
+</div></header>
+<main class="wrap" id="app"></main>
+<footer class="wrap">© 2026 EduNurse AI · Eğitim amaçlı şematik simülasyondur; klinik kararlar hasta değerlendirmesi, yetki sınırları, gözetim ve kurum protokollerine göre verilir. Puanlama yapay zekâ ile değil, sabit kurallarla yapılır. · Kaynaklar: <a href="https://www.internationalguideline.com/repositioning" target="_blank" rel="noopener">International Pressure Injury Guideline – Repositioning</a> · <a href="https://www.osha.gov/healthcare/safe-patient-handling" target="_blank" rel="noopener">OSHA – Safe Patient Handling</a> · <a href="https://openstax.org/books/medical-surgical-nursing/pages/26-2-intraoperative-considerations" target="_blank" rel="noopener">OpenStax – Patient positioning</a> · Fikir: Doç. Dr. Eda Ergin · ChatGPT ve Claude yapay zekâ araçlarından yararlanılarak geliştirilmiştir. · <a href="../../index.html">Ana sayfa</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../../uygulama/ayarlar.js"></script>
+<script src="../../uygulama/ortak.js"></script>
+<script>
+'use strict';
+const E = window.EduNurse || null;
+/* Destekler: kod → etiket */
+const SUP = {
+  'baş': 'Baş yastığı',
+  'kol': 'Kol / önkol desteği',
+  'sırt': 'Sırt desteği',
+  'bacak': 'Bacak (diz arası / diz altı)',
+  'altbacak': 'Alt bacak altı · topuk boşta'
+};
+const SUP_KEYS = Object.keys(SUP);
+/* Pozisyonlar: [ad, grup, açıklama, gövde, açı, bacak, zorunlu destekler, [vaka1, vaka2]] */
+const P = [
+ ["Supine (sırtüstü)","Koruyucu","Sırtüstü; gövde düz, baş ve boyun nötr. Topukları korumak için yastık topuğun altına değil, alt bacağın (baldırın) altına konur; topuk yataktan kalkar.","sırtüstü",0,"düz",["baş","altbacak"],
+  ["Fizik muayene öncesi, hareket kısıtlaması olmayan stabil hastanın yatak başı düz, gövdesi ve boynu nötr hizada yatması isteniyor.",
+   "Uzun süredir yatakta olan stabil hasta, yatak başı düz şekilde yüzü tavana dönük dinlenecek; topuklarındaki basıncı kaldırmak istiyorsunuz."]],
+ ["Lateral (yan yatış)","Koruyucu","Yan yatış; baş, üstteki kol ve bacakların arası desteklenir. Gerekirse sırta destek konur.","yan",0,"hafif bükülü",["baş","kol","bacak"],
+  ["Sakrum bölgesinde kızarıklık başlayan hastanın ağırlığının kalçasının yan yüzüne aktarılması gerekiyor.",
+   "Sırtı üzerinde yatmaktan rahatsız olan stabil hasta, yüzü pencereye bakacak şekilde dönmek istiyor."]],
+ ["Prone (yüzüstü)","Koruyucu","Yüzüstü; baş yana çevrilir, hava yolu ve yüz korunur. Alt bacakların altına konan destek ayak parmaklarını ve dizleri yataktan kaldırır.","yüzüstü",0,"düz",["baş","altbacak"],
+  ["Sırt bölgesindeki cilt lezyonu muayene edilecek; hastanın göğsü ve karnı üzerinde yatması gerekiyor ve hasta bunu tolere edebiliyor.",
+   "Fizyoterapist, kalça ekstansiyonunu değerlendirmek için hastanın karnı üzerinde yatmasını istedi; hasta klinik olarak uygun bulundu."]],
+ ["Fowler","Koruyucu","Yatak başı 45–60° yükseltilir; baş ve kollar desteklenir.","sırtüstü",50,"düz",["baş","kol"],
+  ["Bilinci açık, stabil hasta yatakta yemek yiyecek; yatak başının yarı oturur düzeye (45–60°) kaldırılması planlandı.",
+   "Solunumu değerlendirilmiş hasta, yatak başı 45–60° yükseltilmiş biçimde ziyaretçileriyle konuşarak dinlenecek."]],
+ ["Dorsal rekümbent","Muayene","Sırtüstü, dizler bükülü ve ayak tabanları yatağa basar.","sırtüstü",0,"dizler bükülü",["baş"],
+  ["Kadın hastaya üriner kateterizasyon planlandı; hastanın uygun pozisyona alınması gerekiyor.",
+   "Alt abdomen muayenesinde karın kaslarını gevşetmek için hastanın sırtı üzerinde yatıp ayak tabanlarını yatağa basması istendi."]],
+ ["Diz-göğüs","Muayene","Diz-göğüs; kalça yukarıda, diz ve göğüs destek yüzeyinde. Özel muayene pozisyonudur, gözetim gerektirir.","yüzüstü",0,"diz-göğüs",["baş","bacak"],
+  ["Hekim, uygun bulunan hastada özel rektal değerlendirme planladı; hasta dizleri ve göğsü üzerinde, kalçası yukarıda durmalı.",
+   "Simülasyon maketinde dizlerin ve göğsün destek yüzeyine temas ettiği, kalçanın en yüksek noktada olduğu muayene konumunu hazırlayın."]],
+ ["Litotomi","Muayene","Sırtüstü; bacaklar simetrik olarak özel bacak desteklerinde.","sırtüstü",0,"askıda",["baş","bacak"],
+  ["Jinekolojik muayene yapılacak; mahremiyet sağlanacak ve iki bacak özel desteklerde simetrik konumlanacak.",
+   "Ürolojik işlem için iki bacağın eş zamanlı ve simetrik olarak kaldırılıp desteklenmesi gereken pozisyon istendi."]],
+ ["Sims","Muayene","Sol yan üzerine yarı yüzüstü; üstteki (sağ) bacak daha fazla bükülür, alttaki kol arkada kalır.","yarı yüzüstü",0,"üst bacak bükülü",["baş","kol","bacak"],
+  ["Uygun hastaya rektal ilaç (supozituvar) uygulanacak; hasta sol yanına, hafif öne dönük yatırılacak ve sağ bacağı öne doğru bükülecek.",
+   "Simülasyon maketinde iki bacağı farklı açıda bükülü, yan ile yüzüstü arasında duran hastayı hazırlayın."]],
+ ["Ortopne","Tedavi edici","Dik oturma; hasta öne eğilir, önkolları yastıklı masaya yaslanır.","oturur",90,"hafif bükülü",["kol","bacak"],
+  ["Solunumu değerlendirilmiş, öne yaslandığında rahatlayan bilinçli hasta destekli oturmayı tercih ediyor.",
+   "Stabil hasta yatağın üzerindeki masaya konan yastığa önkollarını yaslayarak dinlenmek istiyor."]],
+ ["Trendelenburg","Tedavi edici","Tüm yatak eğilir; baş aşağıda, ayaklar yukarıda. Yalnızca klinik endikasyonla ve gözetimle uygulanır; şok tedavisi değildir.","sırtüstü",-15,"düz",["baş"],
+  ["Hekim gözetiminde özel cerrahi işlem için tüm yatağın baş aşağı gelecek şekilde eğilmesi istendi.",
+   "Simülasyon maketinde baş aşağı, ayaklar yukarı yatak eğimini gösterin."]]
+];
+/* Hata avı: [durum, güvenli, yanlış1, yanlış2, gösterilecek pozisyon] */
+const H = [
+ ["Yan yatan hastanın alttaki kolu gövdesinin altında sıkışmış.","Kolu serbestleştir; omuzu hafifçe öne al, hizayı ve dolaşımı değerlendir.","Hastayı bu şekilde bırak.","Kolun üzerine ek ağırlık koy.",1],
+ ["Yatak başı yüksek; hasta aşağı kayıyor ve sakrumda sürtünme oluşuyor.","Kaymayı azaltan uygun ekipmanla ve ekiple yeniden konumlandır.","Hastayı koltuk altlarından çekerek yukarı al.","Yatak başını daha da yükselt ve bırak.",3],
+ ["Hasta taşınırken yatak ve sedye frenleri açık.","Her iki yüzeyi frenle sabitle, ekipman ve yardım gereksinimini değerlendir.","Hızlıca transfer et.","Yalnızca sedyeyi tut.",0],
+ ["Tam bağımlı hasta tek kişi tarafından kaldırılmak isteniyor.","Hareket yetisini değerlendir; uygun mekanik yardım ve ekip kullan.","Belini dik tutarak tek başına kaldır.","Hastayı kollarından çek.",0],
+ ["Yüzüstü yatan hasta nefes almakta zorlanıyor.","İşlemi durdur, hastayı güvenle döndür, değerlendir ve yardım çağır.","Pozisyonu sürdür.","Yüzünün önüne ek yastık koy.",2],
+ ["Sırtüstü yatan hastanın topukları yatağa sürekli temas ediyor.","Alt bacağın altına yastık koyarak topukları yataktan kaldır (topuk boşta) ve cildi değerlendir.","Topuğun tam altına yastık koy.","Her hastaya aynı dönme süresini uygula, cildi kontrol etme.",0],
+ ["Özel muayene sırasında perde açık ve hastaya işlem açıklanmadı.","Mahremiyeti sağla, işlemi açıkla ve onamı değerlendir.","İşleme hemen başla.","Hastanın sorularını geçiştir.",6],
+ ["Hasta yatak kenarına oturur oturmaz baş dönmesi bildiriyor.","Transferi durdur, güvenliği sağla ve klinik değerlendirme iste.","Ayağa kalkmasını hızlandır.","Yalnız bırak.",8]
+];
+const ORIENT = ['sırtüstü','yan','yüzüstü','yarı yüzüstü','oturur'];
+const LEGS = ['düz','hafif bükülü','dizler bükülü','diz-göğüs','askıda','üst bacak bükülü'];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+let profile = Object.assign({name:'', team:'', code:''}, load('nm-profile', {}));
+let records = load('p360-records', []);
+let run = load('p360-run2', null);
+let hunt = load('p360-hunt2', null);
+let page = 'home', lab = 0, animation = 0;
+let state = {orientation:'sırtüstü', angle:0, legs:'düz', supports:[]};
+let viewAngle = 0;
+
+function btn(label, act, cls) { return '<button class="' + (cls || '') + '" data-act="' + act + '">' + label + '</button>'; }
+function scene() { return '<div class="scene"><canvas width="760" height="395" aria-label="Hareketli sanal hasta yatağı"></canvas><div class="badge" id="angleBadge"></div></div>'; }
+function setPose(p) { state = {orientation:p[3], angle:p[4], legs:p[5], supports:[...p[6]]}; }
+function resetState() { state = {orientation:'sırtüstü', angle:0, legs:'düz', supports:[]}; }
+function nav(p) { page = p; render(); window.scrollTo(0, 0); if (p === 'teacher' && !T.ready && E && E.hazir) teacherStart(); }
+
+function controls() {
+  return '<div class="tools">' +
+    '<label>Gövde yönü<select id="orient">' + ORIENT.map(x => '<option ' + (state.orientation === x ? 'selected' : '') + '>' + x + '</option>').join('') + '</select></label>' +
+    '<label><span class="row between"><span>Yatak başı / eğimi</span><span id="deg">' + state.angle + '°</span></span><input type="range" min="-30" max="90" step="5" id="angle" value="' + state.angle + '"><span class="row between muted"><span>Baş aşağı</span><span>Düz</span><span>Dik</span></span></label>' +
+    '<label>Bacak konumu<select id="legs">' + LEGS.map(x => '<option ' + (state.legs === x ? 'selected' : '') + '>' + x + '</option>').join('') + '</select></label>' +
+    '<div><b>Destek yastıkları / araçları</b><p class="muted" style="margin:2px 0 8px">Yerleştirmek veya kaldırmak için dokunun.</p><div class="chips">' +
+    SUP_KEYS.map(x => '<button class="chip ' + (state.supports.includes(x) ? 'on' : '') + '" data-support="' + x + '">' + SUP[x] + '</button>').join('') + '</div></div></div>';
+}
+function bindControls() {
+  if (!$('#orient')) return;
+  $('#orient').oninput = e => { state.orientation = e.target.value; draw(); };
+  $('#legs').oninput = e => { state.legs = e.target.value; draw(); };
+  $('#angle').oninput = e => { state.angle = +e.target.value; $('#deg').textContent = state.angle + '°'; draw(); };
+  document.querySelectorAll('[data-support]').forEach(b => b.onclick = () => {
+    const x = b.dataset.support;
+    state.supports = state.supports.includes(x) ? state.supports.filter(y => y !== x) : [...state.supports, x];
+    b.classList.toggle('on'); draw();
+  });
+}
+
+function render() {
+  document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+  const a = $('#app');
+  if (page === 'home') {
+    setPose(P[3]);
+    a.innerHTML = '<div class="layout" style="margin-top:0"><section class="card"><div class="tag">NASIL OYNANIR?</div><h2>Hastaya doğru pozisyonu ver</h2><p>Önce laboratuvarda 10 pozisyonu incele. Sonra 20 klinik vakada pozisyonun adını seç, maketi kendin ayarla ve destekleri yerleştir. Her vaka 5 puan; toplam 100 puan. Hata avında 8 güvenlik hatasını yakala.</p>' + scene() + '<div class="row" style="margin-top:14px">' + btn('Laboratuvara git','lab','teal') + btn('Klinik görevlere başla','game','ghost') + '</div></section>' +
+      '<section class="card"><h2>Öğrenci / takım</h2><div class="fields"><label>Ad Soyad<input id="name" maxlength="60" autocomplete="name" value="' + esc(profile.name) + '" placeholder="Ad Soyad"></label><label>Takım adı<input id="team" maxlength="40" value="' + esc(profile.team) + '" placeholder="Örn. Mavi Takım"></label><label>Ders kodu (öğretim elemanınız verdi)<input id="code" maxlength="12" autocomplete="off" style="text-transform:uppercase" value="' + esc(profile.code) + '" placeholder="Örn. NM-7K3A"></label>' + btn('Kaydet','profile') + '<div id="msg"></div></div>' +
+      '<p class="muted" style="margin-top:10px">Adınız, takımınız ve puanınız yalnızca bu ders kodunu bilen öğretim elemanına görünür. Ders kodu girmeden de oynayabilirsiniz; o durumda sonuç yalnızca bu cihazda kalır.</p>' +
+      '<div class="rank" style="margin-top:12px"><b>10 pozisyon</b><span>Laboratuvar</span></div><div class="rank"><b>20 vaka</b><span>Klinik görev</span></div><div class="rank"><b>8 güvenlik hatası</b><span>Hata avı</span></div><div class="rank"><b>Takım puanı</b><span>Sonuçlar</span></div></section></div>';
+  } else if (page === 'lab') {
+    const p = P[lab];
+    a.innerHTML = '<div class="tag">SERBEST ÖĞRENME</div><h2>Pozisyon laboratuvarı</h2><div class="layout"><section class="card"><div class="row between"><h2 style="margin:0">' + esc(p[0]) + '</h2><span class="tag">' + p[1].toUpperCase() + '</span></div>' + scene() +
+      '<p class="note" style="margin-top:12px">' + p[2] + '</p><p class="muted">Örnek destekler: ' + p[6].map(s => SUP[s]).join(', ') + '.</p><div class="row">' + btn('Örnek pozisyonu göster','demo','teal') + btn('Yatağı sıfırla','reset','ghost') + '</div></section>' +
+      '<section class="card"><label>Pozisyon seç<select id="labpick">' + P.map((q, i) => '<option value="' + i + '" ' + (i === lab ? 'selected' : '') + '>' + q[0] + ' · ' + q[1] + '</option>').join('') + '</select></label><hr style="border:0;border-top:1px solid var(--line-l);margin:16px 0">' + controls() + '</section></div>' +
+      '<div class="poses">' + P.map((q, i) => '<button data-lab="' + i + '">' + q[0] + '<small>' + q[1] + '</small></button>').join('') + '</div>';
+  } else if (page === 'game') {
+    if (!run) {
+      a.innerHTML = '<section class="card"><div class="tag">KLİNİK YARIŞMA</div><h2>20 klinik görev</h2><p>Her vakada beş şey kontrol edilir: pozisyonun adı, gövde yönü, yatak açısı, bacak konumu ve destekler. Her doğru 1 puan; vaka başına 5, toplam 100 puan. Zorunlu desteklerin hepsini yerleştirmelisin; bir ek destek kabul edilir.</p><p class="muted">Takım: ' + esc(profile.team || 'Bireysel') + ' · Öğrenci: ' + esc(profile.name || 'Misafir') + '</p>' + btn('Yarışmayı başlat','start','teal') + '</section>';
+    } else if (run.i >= 20) {
+      a.innerHTML = '<section class="card"><div class="tag">GÖREVLER TAMAMLANDI</div><div class="stat">' + run.score + ' / 100 puan</div><p>' + (profile.code ? 'Sonucunu <b>' + esc(profile.code) + '</b> ders koduyla öğretim elemanına gönder. Gönderim bir kez yapılır.' : 'Ders kodu girmediğin için sonuç yalnızca bu cihazda kaydedilir. Öğretim elemanına göndermek için Başlangıç sekmesinde ders kodunu yaz.') + '</p><div class="row">' + btn(profile.code ? 'Sonucu gönder' : 'Sonucu kaydet','submit','teal') + btn('Yeni yarışma','newrun','ghost') + '</div><div id="msg"></div></section>';
+    } else {
+      const ix = run.order[run.i], p = P[ix % 10], v = p[7][Math.floor(ix / 10)];
+      a.innerHTML = '<div class="row between"><div><div class="tag">KLİNİK GÖREV</div><h2 style="margin:0">Hasta ' + (run.i + 1) + ' / 20</h2></div><div class="stat">' + run.score + ' puan</div></div><div class="progress"><span style="width:' + run.i * 5 + '%"></span></div>' +
+        '<div class="mission"><b>Vaka</b><p style="margin:4px 0">' + v + '</p><span class="muted">Simülasyon koşulu: klinik uygunluk değerlendirildi, işlem açıklandı, gözetim var.</span></div>' +
+        '<div class="layout"><section class="card">' + scene() + '<p class="muted" style="margin-top:8px">Maket üzerinde gövdeyi, yatağı, bacakları ve destekleri düzenleyin.</p></section>' +
+        '<section class="card"><label>Pozisyonun adı<select id="choice"><option value="">Seçiniz</option>' + P.map((q, i) => '<option value="' + i + '">' + q[0] + '</option>').join('') + '</select></label><hr style="border:0;border-top:1px solid var(--line-l);margin:16px 0">' + controls() + '<div id="feedback"></div><div class="row" style="margin-top:14px">' + btn('Görevi kontrol et','check','teal') + btn('Sonraki vaka','next','ghost') + '</div></section></div>';
+      if (run.feedback) { $('#feedback').innerHTML = run.feedback; $('#choice').value = run.answer; }
+    }
+  } else if (page === 'hunt') {
+    if (!hunt) hunt = {i:0, score:0, answer:null};
+    if (hunt.i >= H.length) {
+      a.innerHTML = '<section class="card"><div class="tag">HATA AVI TAMAMLANDI</div><div class="stat">' + hunt.score + ' / 8</div><p>Güvenli yaklaşımı seçme başarınız.</p>' + btn('Yeniden oyna','huntreset','ghost') + '</section>';
+    } else {
+      const h = H[hunt.i], order = [0, 1, 2].sort((x, y) => (x + hunt.i) % 3 - (y + hunt.i) % 3);
+      setPose(P[h[4]]);
+      a.innerHTML = '<div class="tag">HASTA GÜVENLİĞİ</div><h2>Hata avı ' + (hunt.i + 1) + ' / 8</h2><div class="layout"><section class="card">' + scene() + '<p class="q">' + h[0] + '</p><p class="muted">Hangi yaklaşım daha güvenlidir?</p></section><section class="card"><h2>Güvenli karar</h2>' +
+        order.map(x => '<button class="choice ' + (hunt.answer === x ? 'selected' : '') + '" data-hunt="' + x + '" ' + (hunt.answer !== null ? 'disabled' : '') + '>' + h[x + 1] + '</button>').join('') +
+        (hunt.answer !== null ? '<div class="status ' + (hunt.answer !== 0 ? 'bad' : '') + '">' + (hunt.answer === 0 ? 'Doğru! ' : 'Güvenli seçenek: ') + h[1] + '</div>' + btn('Sonraki hata','huntnext','teal') : '') +
+        '<p class="muted" style="margin-top:8px">Puan: ' + hunt.score + '</p></section></div>';
+    }
+  } else if (page === 'teacher') {
+    a.innerHTML = '<div class="tag">SINIF ETKİNLİĞİ</div><h2>Sonuçlar</h2>' + teacherHTML() +
+      '<details class="card" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Bu cihazdaki sonuçlar</summary><div class="layout"><div><h3>Takım sıralaması</h3><div id="ranking"></div></div><div><h3>Dışa aktar</h3><div class="row">' + btn('Excel (.xlsx)','excel','ghost') + btn('CSV','csv','ghost') + btn('Sil','clear','ghost') + '</div></div></div><div id="results" class="tablewrap" style="margin-top:12px"></div></details>';
+    showResults(); teacherFill();
+  }
+  bindControls(); draw();
+}
+
+function showResults() {
+  const groups = {};
+  for (const r of records) (groups[r.team || 'Bireysel'] ??= []).push(r.score);
+  const avg = s => s.reduce((a, b) => a + b, 0) / s.length;
+  $('#ranking').innerHTML = Object.entries(groups).sort((a, b) => avg(b[1]) - avg(a[1])).map(([t, s], i) => '<div class="rank"><b>' + (i + 1) + '. ' + esc(t) + '</b><span>' + Math.round(avg(s)) + ' / 100 · ' + s.length + ' kayıt</span></div>').join('') || '<p class="muted">Henüz kayıt yok.</p>';
+  $('#results').innerHTML = '<table><thead><tr><th>Öğrenci</th><th>Takım</th><th>Puan</th><th>Tarih</th></tr></thead><tbody>' + records.map(r => '<tr><td>' + esc(r.learner) + '</td><td>' + esc(r.team) + '</td><td>' + r.score + ' / 100</td><td>' + esc(new Date(r.created).toLocaleString('tr-TR')) + '</td></tr>').join('') + '</tbody></table>';
+}
+function reportRows() { return [['Öğrenci kodu','Takım','Puan','Tarih','Vaka ayrıntısı'], ...records.map(r => [r.learner, r.team, r.score, new Date(r.created).toLocaleString('tr-TR'), r.detail.map(d => 'V' + d.case + ':' + d.points).join(' ')])]; }
+function download(blob, name) { const url = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = url; l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+function excel(rows = reportRows(), name = 'NurseMotion_sonuclar.xlsx') {
+  const xml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+  const sheet = '<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + rows.map((r, i) => '<row r="' + (i + 1) + '">' + r.map((v, j) => typeof v === 'number' ? '<c r="' + String.fromCharCode(65 + j) + (i + 1) + '"><v>' + v + '</v></c>' : '<c r="' + String.fromCharCode(65 + j) + (i + 1) + '" t="inlineStr"><is><t>' + xml(v ?? '') + '</t></is></c>').join('') + '</row>').join('') + '</sheetData></worksheet>';
+  const files = {
+    '[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+    '_rels/.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml':'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sonuçlar" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+    'xl/worksheets/sheet1.xml':sheet
+  };
+  const parts = [], central = [], enc = new TextEncoder(); let offset = 0;
+  const w = (a, n, v) => { for (let i = 0; i < n; i++) a.push((v >>> (8 * i)) & 255); };
+  const crc = b => { let c = -1; for (const x of b) { c ^= x; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ ((c & 1) ? 0xedb88320 : 0); } return (c ^ -1) >>> 0; };
+  for (const [n, v] of Object.entries(files)) {
+    const b = enc.encode(v), f = enc.encode(n), c = crc(b), h = [];
+    w(h,4,0x04034b50);w(h,2,20);w(h,2,0x0800);w(h,2,0);w(h,4,0);w(h,4,c);w(h,4,b.length);w(h,4,b.length);w(h,2,f.length);w(h,2,0);
+    parts.push(new Uint8Array(h), f, b);
+    const z = [];
+    w(z,4,0x02014b50);w(z,2,20);w(z,2,20);w(z,2,0x0800);w(z,2,0);w(z,4,0);w(z,4,c);w(z,4,b.length);w(z,4,b.length);w(z,2,f.length);w(z,2,0);w(z,2,0);w(z,2,0);w(z,2,0);w(z,4,0);w(z,4,offset);
+    central.push(new Uint8Array(z), f);
+    offset += h.length + f.length + b.length;
+  }
+  const end = [], size = central.reduce((s, b) => s + b.length, 0);
+  w(end,4,0x06054b50);w(end,2,0);w(end,2,0);w(end,2,Object.keys(files).length);w(end,2,Object.keys(files).length);w(end,4,size);w(end,4,offset);w(end,2,0);
+  download(new Blob([...parts, ...central, new Uint8Array(end)], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), name);
+}
+function csv(rows = reportRows(), name = 'NurseMotion_sonuclar.csv') {
+  const cell = x => '"' + String(x ?? '').replace(/^[=+@\-\t\r]/, "'$&").replace(/"/g, '""') + '"';
+  download(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(';')).join('\r\n')], {type:'text/csv;charset=utf-8'}), name);
+}
+
+/* ---------- Ders kodu (Supabase) ---------- */
+const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 12);
+const errText = er => (E && E.hataMetni) ? E.hataMetni(er) : (er && er.message) || 'Bağlantı hatası';
+async function codeStatus(k) {
+  if (!E || !E.hazir) return {ok:false, msg:'Kayıt sistemine ulaşılamadı. Bağlantınızı kontrol edin.'};
+  const { data, error } = await E.sb.rpc('nm_ders_durumu', { p_ders: k });
+  if (error) return {ok:false, msg:'Ders kodu doğrulanamadı: ' + errText(error)};
+  if (data === 'yok') return {ok:false, msg:'“' + k + '” ders kodu bulunamadı. Kodu öğretim elemanınızdan kontrol edin.'};
+  if (data === 'kapali') return {ok:false, msg:'“' + k + '” ders kodu kapatılmış. Öğretim elemanınıza danışın.'};
+  return {ok:true};
+}
+async function submitResult() {
+  if (profile.name.length < 3 || !/\s/.test(profile.name)) { msg('Önce Başlangıç sekmesinde adınızı ve soyadınızı kaydedin.', true); return; }
+  if (!run.saved) { records.push({learner:profile.name, team:profile.team || 'Bireysel', score:run.score, detail:run.details, created:new Date().toISOString()}); save('p360-records', records); run.saved = true; save('p360-run2', run); }
+  if (!profile.code) { msg('Sonuç bu cihazda kaydedildi. Ders kodu girilmediği için öğretim elemanına gönderilmedi.'); return; }
+  if (run.sent) { msg('Bu sonuç daha önce ' + run.sent + ' koduyla gönderildi.'); return; }
+  if (!E || !E.hazir) { msg('Kayıt sistemine ulaşılamadı; sonuç bu cihazda kaldı.', true); return; }
+  if (!confirm('Sonucunuz ' + profile.code + ' koduyla “' + profile.name + '” adına gönderilecek. Gönderim bir kez yapılır. Devam edilsin mi?')) return;
+  msg('Gönderiliyor…');
+  const vakalar = run.details.map(d => ({vaka:d.case, puan:d.points, kontrol:d.checks}));
+  const hata = hunt && hunt.i >= H.length ? hunt.score : null;
+  const { data, error } = await E.sb.rpc('nm_teslim_et', { p_ders: profile.code, p_ad: profile.name, p_takim: profile.team || 'Bireysel', p_vakalar: vakalar, p_hata: hata });
+  if (error) { msg('Gönderilemedi: ' + errText(error), true); return; }
+  run.sent = profile.code; save('p360-run2', run);
+  msg(data === 'zaten' ? 'Bu ad soyadla bu kodda daha önce gönderim yapılmış; ilk gönderim geçerli sayıldı.' : '✓ Sonucunuz öğretim elemanınıza gönderildi. Teşekkürler!');
+}
+
+/* Öğretim elemanı paneli */
+const T = {ready:false, admin:false, codes:[], code:'', info:null, rows:[], msg:'', ok:false};
+const fmtDate = s => new Date(s).toLocaleString('tr-TR');
+function teacherHTML() {
+  let h = '<section class="card"><h2>Öğretim elemanı paneli</h2><p class="muted">Yalnızca sisteme eklenmiş öğretim elemanları görebilir. Ders kodlarını site yöneticisi oluşturur. Size verilen kodu yazın; o kodla gönderilen sonuçlar ve takım sıralaması burada görünür. Öğrenciler bu ekranı göremez.</p>';
+  if (!T.ready) return h + '<p>' + btn('Okul e-postasıyla giriş yap','tlogin','teal') + '</p><div id="tmsg"></div></section>';
+  if (T.admin) h += '<div style="border:1px dashed var(--line);border-radius:14px;padding:14px;margin:12px 0"><h3>Ders kodu oluştur (yalnızca yönetici)</h3><div class="grid"><label>Kod (boşsa rastgele)<input id="tnew" maxlength="12" placeholder="Örn. NM-1A" style="text-transform:uppercase"></label><label>Ders / şube (isteğe bağlı)<input id="tdesc" maxlength="60" placeholder="Örn. Hemşirelik Esasları · A şubesi"></label><div style="align-self:end">' + btn('＋ Kodu oluştur','tcreate','teal') + '</div></div><div class="row" style="margin-top:10px">' +
+    (T.codes.length ? T.codes.map(o => '<button class="chip' + (o.kod === T.code ? ' on' : '') + '" data-kod="' + esc(o.kod) + '">' + esc(o.kod) + (o.aciklama ? ' · ' + esc(o.aciklama) : '') + ' · ' + o.teslim + ' gönderim' + (o.aktif ? '' : ' · kapalı') + '</button>').join('') : '<span class="muted">Henüz kod yok.</span>') + '</div></div>';
+  h += '<div class="grid" style="margin-top:8px"><label>Size verilen ders kodu<input id="tcode" maxlength="12" placeholder="Örn. NM-7K3A" style="text-transform:uppercase" value="' + esc(T.code) + '"></label><div style="align-self:end">' + btn('Sonuçları göster','tview','teal') + '</div></div><div id="tmsg"></div>';
+  if (T.info) {
+    const avg = T.rows.length ? Math.round(T.rows.reduce((a, r) => a + r.puan, 0) / T.rows.length) : null;
+    h += '<div style="background:var(--navy);color:#fff;border-radius:14px;padding:14px 18px;margin-top:12px">Öğrencilere söyleyin: <b style="font-family:\'IBM Plex Mono\',monospace;font-size:26px;letter-spacing:2px;margin-left:6px">' + esc(T.code) + '</b> <span style="color:#D6F2EE;font-size:14px">' + (T.info.aciklama ? esc(T.info.aciklama) + ' · ' : '') + (T.info.aktif === false ? 'kapalı (yeni gönderim alınmıyor)' : 'açık') + '</span></div>' +
+      '<div class="row" style="margin-top:10px">' + btn('Yenile','trefresh','ghost') + btn('Excel (.xlsx)','texcel','ghost') + btn('CSV','tcsv','ghost') + (T.admin ? btn(T.info.aktif === false ? 'Kodu aç' : 'Kodu kapat','ttoggle','ghost') : '') + '</div>' +
+      '<div class="grid" style="margin-top:12px"><div class="mission"><div class="stat">' + T.rows.length + '</div>Gönderim</div><div class="mission"><div class="stat">' + (avg == null ? '—' : avg) + '</div>Ortalama puan / 100</div></div>' +
+      '<div class="layout"><div><h3>Takım sıralaması</h3><div id="tranking"></div></div><div><h3>En çok zorlanılan pozisyonlar</h3><div id="tanaliz" class="muted"></div></div></div>' +
+      '<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Ad Soyad</th><th>Takım</th><th>Puan</th><th>Hata avı</th><th>Gönderim</th></tr></thead><tbody id="ttable"></tbody></table></div>' +
+      (T.admin ? '<p style="margin-top:14px">' + btn('Bu kodu ve tüm sonuçlarını sil','tdelete','ghost') + '</p>' : '');
+  }
+  return h + '</section>';
+}
+function teacherFill() {
+  if ($('#tmsg') && T.msg) $('#tmsg').innerHTML = '<div class="status ' + (T.ok ? '' : 'bad') + '">' + esc(T.msg) + '</div>';
+  if (!T.info) return;
+  const g = {};
+  T.rows.forEach(r => (g[r.takim] ??= []).push(r.puan));
+  const avg = s => s.reduce((a, b) => a + b, 0) / s.length;
+  $('#tranking').innerHTML = Object.entries(g).sort((a, b) => avg(b[1]) - avg(a[1])).map(([t, s], i) => '<div class="rank"><b>' + (i + 1) + '. ' + esc(t) + '</b><span>' + Math.round(avg(s)) + ' / 100 · ' + s.length + ' kişi</span></div>').join('') || '<p class="muted">Henüz gönderim yok.</p>';
+  const per = P.map(() => ({n:0, p:0}));
+  T.rows.forEach(r => (r.vakalar || []).forEach(v => { const k = (v.vaka - 1) % 10; per[k].n++; per[k].p += v.puan; }));
+  $('#tanaliz').innerHTML = per.map((x, i) => ({ad:P[i][0], o:x.n ? x.p / x.n : null})).filter(x => x.o != null).sort((a, b) => a.o - b.o).slice(0, 5).map(x => esc(x.ad) + ': <b>' + x.o.toFixed(1) + ' / 5</b>').join('<br>') || '—';
+  $('#ttable').innerHTML = T.rows.map(r => '<tr><td>' + esc(r.ad) + '</td><td>' + esc(r.takim) + '</td><td>' + r.puan + ' / 100</td><td>' + (r.hata_avi == null ? '—' : r.hata_avi + ' / 8') + '</td><td>' + esc(fmtDate(r.tarih)) + '</td></tr>').join('') || '<tr><td colspan="5" class="muted">Bu kodla henüz gönderim yok.</td></tr>';
+}
+function tSay(m, ok) { T.msg = m; T.ok = !!ok; }
+async function teacherStart() {
+  if (!E || !E.hazir) { tSay('Giriş sistemine ulaşılamadı.'); return render(); }
+  if (!(await E.oturum())) return;
+  const rol = await E.personelRolu();
+  if (!rol) { tSay('Bu hesap öğretim elemanı olarak tanımlı değil. Yöneticinin sizi sisteme eklemesi gerekiyor.'); return render(); }
+  T.ready = true; T.admin = rol.rol === 'yonetici'; tSay('');
+  if (T.admin) await loadCodes();
+  render();
+}
+async function loadCodes() { const { data, error } = await E.sb.rpc('nm_ders_listesi'); if (error) tSay(errText(error)); else T.codes = data || []; }
+async function viewCode(k) {
+  k = cleanCode(k); if (k.length < 2) { tSay('Geçerli bir ders kodu yazın.'); return render(); }
+  const { data, error } = await E.sb.rpc('nm_teslimleri_getir', { p_ders: k });
+  if (error) { tSay(errText(error)); T.info = null; return render(); }
+  T.code = k; T.info = data.ders || {}; T.rows = data.teslimler || []; tSay('Güncellendi: ' + new Date().toLocaleTimeString('tr-TR'), true);
+  render();
+}
+function teacherRows() {
+  const head = ['Ad Soyad','Takım','Ders kodu','Puan (/100)','Hata avı (/8)','Gönderim', ...P.map(p => p[0] + ' (/10)')];
+  return [head, ...T.rows.map(r => { const per = P.map(() => 0); (r.vakalar || []).forEach(v => per[(v.vaka - 1) % 10] += v.puan); return [r.ad, r.takim, T.code, r.puan, r.hata_avi ?? '', fmtDate(r.tarih), ...per]; })];
+}
+async function teacherAct(act, el) {
+  if (act === 'tlogin') { if (!E || !E.hazir) { tSay('Giriş sistemine ulaşılamadı.'); return render(); } const s = await E.girisYap({ baslik: 'Öğretim elemanı girişi' }); if (s) teacherStart(); return; }
+  if (act === 'tview') return viewCode($('#tcode').value);
+  if (act === 'trefresh') return viewCode(T.code);
+  if (act === 'tkod') { if (T.admin) await loadCodes(); return viewCode(el.dataset.kod); }
+  if (act === 'tcreate') {
+    const k = cleanCode($('#tnew').value);
+    const { data, error } = await E.sb.rpc('nm_ders_ac', { p_kod: k, p_aciklama: $('#tdesc').value.trim() });
+    if (error) { tSay(errText(error)); return render(); }
+    tSay(data + ' kodu oluşturuldu. Bu kodu öğretim elemanına verin.', true); await loadCodes(); return render();
+  }
+  if (act === 'ttoggle') { const { error } = await E.sb.rpc('nm_ders_aktif', { p_ders: T.code, p_aktif: T.info.aktif === false }); if (error) { tSay(errText(error)); return render(); } await loadCodes(); return viewCode(T.code); }
+  if (act === 'tdelete') {
+    if (!confirm(T.code + ' kodu ve bu kodla gönderilen tüm sonuçlar kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')) return;
+    const { error } = await E.sb.rpc('nm_dersi_sil', { p_ders: T.code }); if (error) { tSay(errText(error)); return render(); }
+    tSay(T.code + ' kodu silindi.', true); T.code = ''; T.info = null; T.rows = []; await loadCodes(); return render();
+  }
+  if (act === 'texcel') { if (!T.rows.length) return alert('Kayıt yok.'); return excel(teacherRows(), 'NurseMotion_' + T.code + '.xlsx'); }
+  if (act === 'tcsv') { if (!T.rows.length) return alert('Kayıt yok.'); return csv(teacherRows(), 'NurseMotion_' + T.code + '.csv'); }
+}
+function msg(text, bad) { if ($('#msg')) $('#msg').innerHTML = '<div class="status ' + (bad ? 'bad' : '') + '">' + esc(text) + '</div>'; }
+function start() { run = {i:0, score:0, order:Array.from({length:20}, (_, i) => i).sort(() => Math.random() - .5), details:[], feedback:null}; resetState(); save('p360-run2', run); render(); }
+
+function checkTask() {
+  if (run.feedback) return;
+  const ix = run.order[run.i], p = P[ix % 10], choice = $('#choice').value;
+  if (choice === '') { alert('Önce pozisyonun adını seçin.'); return; }
+  const req = p[6], chosen = state.supports;
+  const angleOk = p[0] === 'Fowler' ? state.angle >= 45 && state.angle <= 60 : p[0] === 'Trendelenburg' ? state.angle < 0 : state.angle === p[4];
+  const extras = chosen.filter(s => !req.includes(s)).length;
+  const supOk = req.every(s => chosen.includes(s)) && extras <= 1;
+  const checks = [+choice === ix % 10, state.orientation === p[3], angleOk, state.legs === p[5], supOk];
+  const n = checks.filter(Boolean).length;
+  run.score += n; run.answer = choice; run.details.push({case:ix + 1, points:n, checks});
+  const labels = ['Pozisyon adı','Gövde','Yatak açısı','Bacaklar','Destekler'];
+  const missing = req.filter(s => !chosen.includes(s));
+  let supNote = 'Zorunlu destekler: ' + req.map(s => SUP[s]).join(', ') + '.';
+  if (missing.length) supNote += ' Eksik: ' + missing.map(s => SUP[s]).join(', ') + '.';
+  if (extras > 1) supNote += ' En fazla bir ek destek kabul edilir.';
+  run.feedback = '<div class="status ' + (n < 5 ? 'bad' : '') + '"><b>' + n + '/5 puan · ' + p[0] + '</b><br>' + labels.map((x, i) => (checks[i] ? '✓ ' : '✗ ') + x).join(' · ') + '<br>' + p[2] + '<br>' + supNote + ' Gövde: ' + p[3] + ' · Açı: ' + (p[0] === 'Fowler' ? '45–60' : p[4]) + '° · Bacaklar: ' + p[5] + '. Destek seçimi klinikte bireyselleştirilir.</div>';
+  save('p360-run2', run); $('#feedback').innerHTML = run.feedback;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.page) return nav(b.dataset.page);
+  if (b.dataset.lab !== undefined) { lab = +b.dataset.lab; setPose(P[lab]); render(); return; }
+  if (b.dataset.hunt !== undefined && hunt.answer === null) { hunt.answer = +b.dataset.hunt; if (hunt.answer === 0) hunt.score++; save('p360-hunt2', hunt); render(); return; }
+  if (b.dataset.kod) return teacherAct('tkod', b);
+  if (['tlogin','tview','trefresh','tcreate','ttoggle','tdelete','texcel','tcsv'].includes(b.dataset.act)) return teacherAct(b.dataset.act, b);
+  switch (b.dataset.act) {
+    case 'lab': return nav('lab');
+    case 'game': return nav('game');
+    case 'profile': (async () => {
+      const p = {name:$('#name').value.trim().replace(/\s+/g, ' '), team:$('#team').value.trim(), code:cleanCode($('#code').value)};
+      if (p.code) {
+        if (p.name.length < 3 || !/\s/.test(p.name)) { msg('Ders koduyla oynamak için adınızı ve soyadınızı yazın.', true); return; }
+        msg('Ders kodu kontrol ediliyor…');
+        const r = await codeStatus(p.code); if (!r.ok) { msg(r.msg, true); return; }
+      }
+      profile = p; save('nm-profile', profile);
+      msg(p.code ? '✓ Kaydedildi. Sonucunuz ' + p.code + ' koduyla öğretim elemanına gönderilebilecek.' : 'Kaydedildi. Ders kodu girmediniz; sonuç yalnızca bu cihazda kalır.');
+    })(); break;
+    case 'demo': setPose(P[lab]); render(); break;
+    case 'reset': resetState(); render(); break;
+    case 'start': case 'newrun': start(); break;
+    case 'check': checkTask(); break;
+    case 'next': if (!run.feedback) { alert('Önce görevi kontrol edin.'); return; } run.i++; run.feedback = null; resetState(); save('p360-run2', run); render(); break;
+    case 'submit': submitResult(); break;
+    case 'huntnext': hunt.i++; hunt.answer = null; save('p360-hunt2', hunt); render(); break;
+    case 'huntreset': hunt = null; save('p360-hunt2', null); render(); break;
+    case 'excel': excel(); break;
+    case 'csv': csv(); break;
+    case 'clear': if (confirm('Bu cihazdaki tüm sonuçlar silinsin mi?')) { records = []; save('p360-records', records); render(); } break;
+  }
+});
+document.addEventListener('change', e => { if (e.target.id === 'labpick') { lab = +e.target.value; setPose(P[lab]); render(); } });
+
+/* ---------- Çizim ---------- */
+function draw() {
+  const c = document.querySelector('canvas'); if (!c) return;
+  cancelAnimationFrame(animation);
+  const g = c.getContext('2d'), target = state.angle;
+  const frame = () => {
+    viewAngle += (target - viewAngle) * .23;
+    if (Math.abs(viewAngle - target) < .2) viewAngle = target;
+    paint(g, c, viewAngle);
+    const l = $('#angleBadge'); if (l) l.textContent = state.angle + '° · ' + state.orientation;
+    if (viewAngle !== target) animation = requestAnimationFrame(frame);
+  };
+  frame();
+}
+function paint(g, c, a) {
+  const W = c.width, Hh = c.height, S = state, sup = s => S.supports.includes(s);
+  g.clearRect(0, 0, W, Hh);
+  g.fillStyle = '#EAF3F2'; g.fillRect(0, 0, W, Hh);
+  g.fillStyle = '#C9DCDA'; g.fillRect(0, 326, W, 2);
+  g.fillStyle = '#D3E4E2'; g.fillRect(620, 65, 105, 110); g.fillStyle = '#F4FAF9'; g.fillRect(627, 72, 91, 96);
+  g.strokeStyle = '#33D1BE'; g.lineWidth = 4; g.beginPath(); g.moveTo(630,133); g.lineTo(647,133); g.lineTo(655,112); g.lineTo(665,147); g.lineTo(675,121); g.lineTo(687,133); g.lineTo(715,133); g.stroke();
+  const rr = (x, y, w, h, r, col, stroke) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = col; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); } };
+  const limb = (pts, width, col) => { g.strokeStyle = col; g.lineWidth = width; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
+  const pillow = (x, y, w, h) => { rr(x, y, w, h, 8, '#fff', '#8FB8B4'); g.strokeStyle = '#D6F2EE'; g.lineWidth = 1; g.strokeRect(x + 4, y + 4, w - 8, h - 8); };
+  const skin = '#D9AA89', shade = '#B78364', cloth = '#2A8F8A', pants = '#30546B', pants2 = '#44708A', hair = '#3A2E2A';
+  const o = S.orientation, prone = o === 'yüzüstü', semi = o === 'yarı yüzüstü', side = o === 'yan', sit = o === 'oturur';
+
+  g.save(); g.translate(385, 257);
+  if (a < 0) g.rotate(-a * Math.PI / 180);
+  // yatak
+  rr(-290, 0, 580, 15, 5, '#5E7E8C');
+  limb([[-235,15],[-200,66]], 13, '#748F9C'); limb([[235,15],[200,66]], 13, '#748F9C'); limb([[-200,65],[200,65]], 8, '#748F9C');
+  for (const x of [-200, 200]) { g.beginPath(); g.arc(x, 73, 12, 0, Math.PI * 2); g.fillStyle = '#13233A'; g.fill(); }
+  rr(0, -16, 280, 16, 6, '#A9CFCB'); rr(-293, -15, 18, 47, 4, '#4C6F80'); rr(280, -15, 18, 47, 4, '#4C6F80');
+
+  // üst gövde (yatak başıyla döner)
+  g.save(); g.rotate(Math.max(a, 0) * Math.PI / 180);
+  rr(-280, -16, 280, 16, 6, '#A9CFCB');
+  if (sup('baş')) pillow(-276, -36, 75, 24);
+  if (sup('sırt')) pillow(-150, side || semi ? -96 : -31, 110, 16);
+  const torsoH = side ? 72 : semi ? 64 : 56, torsoY = -17 - torsoH;
+  // gövde
+  rr(-197, torsoY, 207, torsoH, 25, cloth);
+  if (prone) rr(-190, torsoY + 4, 190, 8, 4, '#227A76'); else rr(-193, torsoY + 8, 165, 9, 5, '#3BAAA3');
+  // boyun
+  limb([[-209, -43], [-190, -43]], 20, skin);
+  // baş
+  const hx = -232, hy = -48;
+  g.beginPath(); g.ellipse(hx, hy, 26, 23, 0, 0, Math.PI * 2); g.fillStyle = skin; g.fill();
+  g.fillStyle = hair;
+  if (side) {            // yüz izleyiciye dönük: iki göz dikey sırada
+    g.beginPath(); g.ellipse(hx - 10, hy, 17, 23, 0, Math.PI / 2, Math.PI * 1.5); g.fill();
+    g.fillStyle = '#3B2A22'; g.beginPath(); g.arc(hx + 7, hy - 8, 2.6, 0, 7); g.arc(hx + 7, hy + 8, 2.6, 0, 7); g.fill();
+    limb([[hx + 15, hy - 2], [hx + 18, hy + 2]], 4, shade);
+  } else if (prone) {    // yüz aşağıda: saç üstte, burun yatağa dönük
+    g.beginPath(); g.ellipse(hx, hy - 3, 26, 21, 0, Math.PI, Math.PI * 2); g.fill();
+    g.fillStyle = skin; g.beginPath(); g.moveTo(hx + 2, hy + 21); g.lineTo(hx + 7, hy + 29); g.lineTo(hx + 12, hy + 19); g.fill();
+  } else if (semi) {     // yarı yüzüstü
+    g.beginPath(); g.ellipse(hx - 4, hy - 4, 24, 20, 0.5, Math.PI * 0.8, Math.PI * 2); g.fill();
+    g.fillStyle = '#3B2A22'; g.beginPath(); g.arc(hx + 9, hy + 7, 2.6, 0, 7); g.fill();
+  } else {               // sırtüstü / oturur: yüz yukarıda, burun tavana
+    g.beginPath(); g.ellipse(hx - 3, hy + 2, 25, 22, 0, Math.PI * 0.55, Math.PI * 1.3); g.closePath(); g.fill();
+    g.fillStyle = skin; g.beginPath(); g.moveTo(hx + 4, hy - 21); g.lineTo(hx + 9, hy - 31); g.lineTo(hx + 14, hy - 19); g.fill();
+    g.fillStyle = '#3B2A22'; g.beginPath(); g.arc(hx + 12, hy - 10, 2.5, 0, 7); g.fill();
+  }
+  // kollar
+  if (sup('kol') && !sit) pillow(side || semi ? -150 : -137, side || semi ? -62 : -22, 112, 19);
+  if (side) { limb([[-175, torsoY + 14], [-125, -70], [-62, -66]], 18, skin); limb([[-180, -30], [-130, -24], [-90, -26]], 16, shade); }
+  else if (semi) { limb([[-175, torsoY + 12], [-122, -68], [-70, -64]], 18, skin); limb([[-185, -40], [-215, -24], [-250, -22]], 15, shade); }
+  else if (prone) { limb([[-178, -61], [-226, -89], [-252, -78]], 17, skin); }
+  else if (sit) { limb([[-164, -62], [-109, -90], [-72, -100]], 18, skin); }
+  else { limb([[-173, -46], [-111, -34], [-40, -33]], 18, skin); }
+  g.restore();
+
+  // bacaklar
+  const lift = sup('altbacak') ? -14 : 0;
+  const foot = (x, y) => {
+    if (prone) limb([[x, y], [x + 8, y + 14]], 14, skin);          // ayak tabanı yukarı, parmaklar aşağı
+    else if (side || semi) limb([[x, y], [x + 22, y + 4]], 14, skin);
+    else limb([[x, y], [x + 6, y - 22]], 14, skin);                  // ayak parmakları tavana
+  };
+  if (S.legs === 'diz-göğüs') {
+    limb([[0, -70], [65, -10], [125, -15]], 35, pants); limb([[0, -72], [57, -19], [116, -20]], 23, pants2);
+  } else if (S.legs === 'dizler bükülü' || S.legs === 'askıda') {
+    const top = S.legs === 'askıda' ? -123 : -95;
+    limb([[0, -41], [87, top], [153, -37]], 33, pants); limb([[0, -29], [103, top + 6], [171, -26]], 26, pants2);
+    limb([[153, -37], [177, -22]], 15, skin); limb([[171, -26], [193, -18]], 15, skin);
+    if (S.legs === 'askıda') { limb([[145, -20], [145, 0]], 6, '#657D8C'); limb([[170, -15], [170, 0]], 6, '#657D8C'); }
+  } else if (S.legs === 'üst bacak bükülü') {
+    limb([[0, -35], [113, -35], [207, -28 + lift]], 32, pants); limb([[0, -51], [78, -96], [143, -63]], 29, pants2);
+    foot(207, -28 + lift); limb([[143, -63], [165, -55]], 16, skin);
+  } else {
+    const dy = S.legs === 'hafif bükülü' ? -65 : -40;
+    limb([[0, -46], [109, dy], [211, -37 + lift]], 35, pants); limb([[0, -29], [118, dy + 15], [219, -25 + lift]], 28, pants2);
+    foot(213, -37 + lift); foot(221, -25 + lift);
+  }
+  if (sup('bacak')) pillow(68, side || semi ? -60 : -13, 115, 15);
+  if (sup('altbacak')) {
+    pillow(112, -24, 82, 16);
+    g.fillStyle = '#0F7C74'; g.font = 'bold 14px system-ui'; g.fillText(prone ? '↓ parmaklar boşta' : '↓ topuk boşta', 190, -72);
+  }
+  if (sit) { rr(-35, -142, 125, 10, 5, '#729AA5'); rr(75, -140, 8, 140, 3, '#5E7E8C'); if (sup('kol')) pillow(-35, -160, 119, 18); }
+  g.restore();
+  g.fillStyle = '#4B5D61'; g.font = '15px system-ui'; g.fillText('Şematik hasta modeli · yan görünüm · baş solda', 22, 375);
+}
+if (E && E.hazir) E.oturumCubugu($('#oturum'), { cikista: () => location.reload() });
+if (new URLSearchParams(location.search).get('panel') === '1') nav('teacher'); else render();
+</script>
+</body>
+</html>
